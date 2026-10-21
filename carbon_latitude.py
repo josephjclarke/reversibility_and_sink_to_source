@@ -79,33 +79,25 @@ def load_soil_carbon_model(model: str) -> pd.DataFrame:
 
 def load_carbon():
     dfv = []
-    for model in tqdm.tqdm(wr.models, desc="Loading Veg Carbon"):
-        tqdm.tqdm.write(f"Loading model: {model}")
-        if model == "DVM_DOS_TEM":
-            tqdm.tqdm.write(f"Skipping {model} as it is not global")
-            continue
-        try:
-            veg = load_veg_carbon_model(model)
-            tqdm.tqdm.write("    Success :)")
-            dfv.append(veg)
-        except (NotImplementedError, ValueError, FileNotFoundError):
-            tqdm.tqdm.write("    Failure :(")
-            continue
-    df_veg = pd.concat(dfv)
-
     dfs = []
-    for model in tqdm.tqdm(wr.models, desc="Loading Soil Carbon"):
-        if model == "DVM_DOS_TEM":
-            tqdm.tqdm.write(f"Skipping {model} as it is not global")
-            continue
-        try:
-            soil = load_soil_carbon_model(model)
-            tqdm.tqdm.write("    Success :)")
-            dfs.append(soil)
-        except (NotImplementedError, ValueError, FileNotFoundError):
-            tqdm.tqdm.write(f"Failed to load {model}")
-            tqdm.tqdm.write("    Failure :(")
-            continue
+
+    for pool, (df, load_func) in {
+        "Veg Carbon": (dfv, load_veg_carbon_model),
+        "Soil Carbon": (dfs, load_soil_carbon_model),
+    }.items():
+        for model in tqdm.tqdm(wr.models, desc=f"Loading {pool}"):
+            tqdm.tqdm.write(f"Loading model: {model}")
+            if model == "DVM_DOS_TEM":
+                tqdm.tqdm.write(f"Skipping {model} as it is not global")
+                continue
+            try:
+                carbon = load_func(model)
+                tqdm.tqdm.write("    Success :)")
+                df.append(carbon)
+            except (NotImplementedError, ValueError, FileNotFoundError):
+                tqdm.tqdm.write("    Failure :(")
+                continue
+    df_veg = pd.concat(dfv)
     df_soil = pd.concat(dfs)
 
     return df_veg.merge(
