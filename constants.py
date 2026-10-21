@@ -1,5 +1,5 @@
 OVERSHOOT_SCENARIOS = ["vl", "l", "ml", "hl"]
-REVERSIBILITY_SCENARIOS = ["l", "jl", "hl_cf"]
+REVERSIBILITY_SCENARIOS = ["l", "hl", "hl_cf"]
 PATTERNS = ["ukesm", "gfdl", "ipsl"]
 LAND_SINK_MEAN_PERIOD = 21
 
