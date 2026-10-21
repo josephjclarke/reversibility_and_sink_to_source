@@ -125,7 +125,7 @@ if __name__ == "__main__":
         lambda x: x - x[df.loc[x.index, "time"].dt.year.eq(2024)].iloc[0]
     )
 
-    df.drop("land_carbon_PgC", "cVeg", "cSoil", inplace=True)
+    df.drop(columns=["land_carbon_PgC", "cVeg", "cSoil"], inplace=True)
 
     df = pd.melt(
         df,
