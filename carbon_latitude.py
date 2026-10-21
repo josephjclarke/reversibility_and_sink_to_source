@@ -78,6 +78,7 @@ def load_soil_carbon_model(model: str) -> pd.DataFrame:
 def load_carbon():
     dfv = []
     for model in tqdm.tqdm(wr.models, desc="Loading Veg Carbon"):
+        tqdm.tqdm.write(f"Loading model: {model}")
         if model == "DVM_DOS_TEM":
             tqdm.tqdm.write(f"Skipping {model} as it is not global")
             continue
