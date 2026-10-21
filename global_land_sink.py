@@ -6,21 +6,14 @@ import tqdm
 import wiemip_registry as wr
 from matplotlib.lines import Line2D
 
-SCENARIOS = ["vl", "l", "ml", "hl"]
-PATTERNS = ["ukesm", "gfdl", "ipsl"]
-LAND_SINK_MEAN_PERIOD = 21
-
-SCENARIO_ORDER = ["VL", "L", "ML", "HL"]
-MODEL_ORDER = [
-    "CLM",
-    "EDv3",
-    "JSBACH",
-    "JULES",
-    "LPJ_EOSIM",
-    "LPX_Bern",
-    "TEM",
-    "VISIT_UT",
-]
+from constants import (
+    LAND_SINK_MEAN_PERIOD,
+    MODEL_ORDER,
+    OVERSHOOT_SCENARIO_ORDER,
+    PATTERNS,
+    PRETTY_PRINTED_SCENARIO_NAMES,
+    SCENARIOS,
+)
 
 
 def load_nbp_from_model(model: str) -> pd.DataFrame:
@@ -50,7 +43,7 @@ def load_nbp() -> pd.DataFrame:
     for model in tqdm.tqdm(wr.models, desc="NBP"):
         tqdm.tqdm.write(f"Loading model: {model}")
         if model == "DVM_DOS_TEM":
-            tqdm.tqdm.write(f"Skipping {model} as it is not global")
+            tqdm.tqdm.write(f"    Skipping {model} as it is not global")
             continue
         try:
             data = load_nbp_from_model(model)
@@ -79,7 +72,7 @@ if __name__ == "__main__":
         + f"In fact they are {set(MODEL_ORDER)=}, {set(nbp.model)=}"
     )
 
-    nbp.scenario = nbp.scenario.map({"vl": "VL", "l": "L", "ml": "ML", "hl": "HL"})
+    nbp.scenario = nbp.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
     g = sns.relplot(
         nbp,
@@ -89,7 +82,7 @@ if __name__ == "__main__":
         hue_order=MODEL_ORDER,
         palette="deep",
         col="scenario",
-        col_order=SCENARIO_ORDER,
+        col_order=OVERSHOOT_SCENARIO_ORDER,
         kind="line",
         errorbar=("pi", 100),
     )
