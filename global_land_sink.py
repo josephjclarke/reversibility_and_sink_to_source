@@ -10,15 +10,15 @@ from constants import (
     LAND_SINK_MEAN_PERIOD,
     MODEL_ORDER,
     OVERSHOOT_SCENARIO_ORDER,
+    OVERSHOOT_SCENARIOS,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
-    SCENARIOS,
 )
 
 
 def load_nbp_from_model(model: str) -> pd.DataFrame:
     df = []
-    for scenario in SCENARIOS:
+    for scenario in OVERSHOOT_SCENARIOS:
         for pattern in PATTERNS:
             data = (
                 wr.retrieve_overshoot_variable(

@@ -9,13 +9,13 @@ from constants import (
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
     REVERSIBILITY_SCENARIO_ORDER,
-    SCENARIOS,
+    REVERSIBILITY_SCENARIOS,
 )
 
 
 def load_land_carbon_model(model: str) -> pd.DataFrame:
     df = []
-    for scenario in SCENARIOS:
+    for scenario in REVERSIBILITY_SCENARIOS:
         for pattern in PATTERNS:
             data = (
                 wr.land_carbon_stock(
@@ -36,7 +36,7 @@ def load_land_carbon_model(model: str) -> pd.DataFrame:
 
 def load_veg_carbon_model(model: str) -> pd.DataFrame:
     df = []
-    for scenario in SCENARIOS:
+    for scenario in REVERSIBILITY_SCENARIOS:
         for pattern in PATTERNS:
             data = (
                 wr.retrieve_overshoot_variable(
@@ -58,7 +58,7 @@ def load_veg_carbon_model(model: str) -> pd.DataFrame:
 
 def load_soil_carbon_model(model: str) -> pd.DataFrame:
     df = []
-    for scenario in SCENARIOS:
+    for scenario in REVERSIBILITY_SCENARIOS:
         for pattern in PATTERNS:
             cSoil_components = {
                 pool: wr.retrieve_overshoot_variable(
