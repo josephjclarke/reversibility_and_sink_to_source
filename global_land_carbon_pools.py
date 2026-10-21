@@ -144,6 +144,8 @@ if __name__ == "__main__":
         hue_order=REVERSIBILITY_SCENARIO_ORDER,
         col_order=["Land Carbon", "Vegetation Carbon", "Soil Carbon"],
         palette="deep",
+        height=4,
+        aspect=1.2,
     )
     g.map_dataframe(plot_modelpattern_and_take_mean, x="time", y="carbon")
     g.set_axis_labels("Year", "Carbon Anomaly (PgC)")
