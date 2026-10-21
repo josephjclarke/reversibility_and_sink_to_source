@@ -40,4 +40,4 @@ def year_of_peak(scenario: str) -> int:
         .reset_index()
         .assign(scenario=lambda x: x["scenario"].str.lower().str.replace("-", "_"))
     )
-    return forcing.at[forcing.query("scenario == 'hl'").GMT.idxmax(), "year"]
+    return forcing.at[forcing.query("scenario == @scenario").GMT.idxmax(), "year"]
