@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pandas as pd
 import seaborn as sns
-import wiemip_registry as wr
 import xarray as xr
 
 FORCING_DIR = Path("additional_data/forcing")
