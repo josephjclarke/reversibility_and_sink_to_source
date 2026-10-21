@@ -4,7 +4,8 @@ import pandas as pd
 import seaborn as sns
 import xarray as xr
 
-FORCING_DIR = Path("additional_data/forcing")
+from constants import FORCING_DIR
+
 SCENARIOS_TO_PLOT = ["Historical", "VL", "L", "ML", "HL", "HL-CTAP"]
 
 hue_order = [

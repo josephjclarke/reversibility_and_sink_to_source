@@ -1,3 +1,11 @@
+import functools
+from pathlib import Path
+
+import xarray as xr
+
+FORCING_DIR = Path("additional_data/forcing")
+
+
 OVERSHOOT_SCENARIOS = ["vl", "l", "ml", "hl"]
 REVERSIBILITY_SCENARIOS = ["l", "hl", "hl_cf"]
 PATTERNS = ["ukesm", "gfdl", "ipsl"]
@@ -22,3 +30,14 @@ PRETTY_PRINTED_SCENARIO_NAMES = {
     "hl": "HL",
     "hl_cf": "HL-CTAP",
 }
+
+
+@functools.cache
+def year_of_peak(scenario: str) -> int:
+    forcing = (
+        xr.open_dataarray(FORCING_DIR / "WIEMIP_GMT_sampled_V0.nc")
+        .to_dataframe(name="GMT")
+        .reset_index()
+        .assign(scenario=lambda x: x["scenario"].str.lower().str.replace("-", "_"))
+    )
+    return forcing.at[forcing.query("scenario == 'hl'").GMT.idxmax(), "year"]

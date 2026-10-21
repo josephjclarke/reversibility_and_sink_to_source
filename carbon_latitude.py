@@ -11,6 +11,7 @@ from constants import (
     PRETTY_PRINTED_SCENARIO_NAMES,
     REVERSIBILITY_SCENARIO_ORDER,
     REVERSIBILITY_SCENARIOS,
+    year_of_peak,
 )
 
 GROUP_COLS = ["time", "model", "scenario", "pattern", "model|pattern", "year"]
@@ -154,7 +155,15 @@ if __name__ == "__main__":
 
     df.drop(columns=["cLand", "cVeg", "cSoil"], inplace=True)
 
-    df = df.assign(year=lambda x: x["time"].dt.year).query("year in [2100, 2200, 2299]")
+    years_to_plot_with_names = {
+        year_of_peak("hl"): "HL Peak Year",
+        year_of_peak("hl") + 100: "HL Peak Year + 100",
+        year_of_peak("hl") + 200: "HL Peak Year + 200",
+    }
+    years_to_plot = list(years_to_plot_with_names)
+    print("Plotting years {years_to_plot}")
+
+    df = df.assign(year=lambda x: x["time"].dt.year).query("year in @years_to_plot")
     df["model|pattern"] = df["model"] + "|" + df["pattern"]
 
     REGRID_LAT = np.arange(df.lat.min(), df.lat.max(), 1.0)
@@ -173,7 +182,7 @@ if __name__ == "__main__":
         row="pool",
         hue="scenario",
         hue_order=REVERSIBILITY_SCENARIO_ORDER,
-        col_order=[2100, 2200, 2299],
+        col_order=years_to_plot,
         row_order=["Land Carbon", "Vegetation Carbon", "Soil Carbon"],
         height=4,
         aspect=1.2,
@@ -191,7 +200,7 @@ if __name__ == "__main__":
 
     g.set_titles("")
     for ax, year in zip(g.axes[0], g.col_names):
-        ax.set_title(str(year))
+        ax.set_title(years_to_plot_with_names[int(year)])
 
     for ax, pool in zip(
         g.axes[:, 0], ["Land Carbon", "Vegetation Carbon", "Soil Carbon"]
