@@ -16,6 +16,7 @@ from constants import (
 
 GROUP_COLS = ["time", "model", "scenario", "pattern", "model|pattern", "year"]
 VALUE_COLS = ["Vegetation Carbon", "Soil Carbon", "Land Carbon"]
+REGRID_LAT = np.arange(-90.0, 90.0, 1.0)
 
 
 def load_veg_carbon_model(model: str) -> pd.DataFrame:
@@ -161,12 +162,10 @@ if __name__ == "__main__":
         year_of_peak("hl") + 200: "HL Peak Year + 200",
     }
     years_to_plot = list(years_to_plot_with_names)
-    print("Plotting years {years_to_plot}")
+    print("Plotting years f{years_to_plot}")
 
     df = df.assign(year=lambda x: x["time"].dt.year).query("year in @years_to_plot")
     df["model|pattern"] = df["model"] + "|" + df["pattern"]
-
-    REGRID_LAT = np.arange(df.lat.min(), df.lat.max(), 1.0)
 
     melted = df.melt(
         id_vars=GROUP_COLS + ["lat"],
