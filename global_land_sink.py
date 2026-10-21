@@ -53,7 +53,7 @@ def load_nbp() -> pd.DataFrame:
             tqdm.tqdm.write(f"Skipping {model} as it is not global")
             continue
         try:
-            data = load_nbp(model)
+            data = load_nbp_from_model(model)
             tqdm.tqdm.write("    Success :)")
         except (NotImplementedError, ValueError, FileNotFoundError):
             tqdm.tqdm.write("    Failure :(")
