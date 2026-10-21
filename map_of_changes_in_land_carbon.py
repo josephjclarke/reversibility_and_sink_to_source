@@ -1,8 +1,6 @@
 import cartopy.crs as ccrs
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
-import seaborn as sns
 import tqdm
 
 # pyrefly: ignore[missing-import]
@@ -45,7 +43,7 @@ def load_carbon():
         try:
             da = sum(
                 [
-                    load_variable_from_model(model, pool)
+                    load_variable_from_model(model, pool)[pool]
                     for pool in wr.land_carbon_variables(model)
                 ]
             )
@@ -55,6 +53,7 @@ def load_carbon():
             continue
 
         da_dict[model] = da
+    return da_dict
 
 
 def regrid(das: dict[str, xr.DataArray], resolution: float = 1.5) -> xr.DataArray:
@@ -72,3 +71,97 @@ def regrid(das: dict[str, xr.DataArray], resolution: float = 1.5) -> xr.DataArra
 if __name__ == "__main__":
     carbon_dict = load_carbon()
     da = regrid(carbon_dict)
+
+    diffs = da.sel(scenario="hl") - da.sel(scenario="l")
+    percentage_diff = 100.0 * (diffs / da.sel(scenario="l"))
+    plot_da = percentage_diff.mean("model")
+
+    vmax = float(np.abs(plot_da).quantile(0.95))
+    vmin = -vmax
+
+    fig, axs = plt.subplots(
+        nrows=3,
+        ncols=len(years_to_plot),
+        figsize=(15, 9),
+        subplot_kw={"projection": ccrs.PlateCarree()},
+        layout="constrained",
+    )
+
+    for i, pattern in enumerate(plot_da.pattern):
+        for j, year in enumerate(plot_da.year):
+            ax = axs[i, j]
+            plot_da.sel(pattern=pattern, year=year).plot(
+                ax=ax,
+                cmap="RdBu_r",
+                vmin=vmin,
+                vmax=vmax,
+                add_colorbar=False,
+            )
+
+            ax.coastlines()
+            ax.set_title(year_labels[year.item()] if i == 0 else "")
+            if j == 0:
+                ax.text(
+                    -0.07,
+                    0.5,
+                    pattern.item().upper(),
+                    va="center",
+                    ha="right",
+                    rotation="vertical",
+                    rotation_mode="anchor",
+                    transform=ax.transAxes,
+                )
+    fig.colorbar(
+        axs[0, 0].collections[0],
+        ax=axs.ravel().tolist(),
+        label="Percentage difference HL - L Land Carbon (%)",
+        extend="both",
+    )
+
+    plt.savefig("figures/hl_minus_l_map_cLand_percentage_differance.pdf")
+
+    plot_da = diffs.mean("model")
+
+    vmax = float(np.abs(plot_da).quantile(0.99))
+    vmin = -vmax
+
+    fig, axs = plt.subplots(
+        nrows=3,
+        ncols=len(years_to_plot),
+        figsize=(15, 9),
+        subplot_kw={"projection": ccrs.PlateCarree()},
+        layout="constrained",
+    )
+
+    for i, pattern in enumerate(plot_da.pattern):
+        for j, year in enumerate(plot_da.year):
+            ax = axs[i, j]
+            plot_da.sel(pattern=pattern, year=year).plot(
+                ax=ax,
+                cmap="RdBu_r",
+                vmin=vmin,
+                vmax=vmax,
+                add_colorbar=False,
+            )
+
+            ax.coastlines()
+            ax.set_title(year_labels[year.item()] if i == 0 else "")
+            if j == 0:
+                ax.text(
+                    -0.07,
+                    0.5,
+                    pattern.item().upper(),
+                    va="center",
+                    ha="right",
+                    rotation="vertical",
+                    rotation_mode="anchor",
+                    transform=ax.transAxes,
+                )
+    fig.colorbar(
+        axs[0, 0].collections[0],
+        ax=axs.ravel().tolist(),
+        label="HL - L Land Carbon (PgC)",
+        extend="both",
+    )
+
+    plt.savefig("figures/hl_minus_l_map_cLand_absolute.pdf")
