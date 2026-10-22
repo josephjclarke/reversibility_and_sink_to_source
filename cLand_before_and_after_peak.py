@@ -1,7 +1,10 @@
 import pandas as pd
 import seaborn as sns
 import tqdm
+
+# pyrefly: ignore[missing-import]
 import wiemip_registry as wr
+
 from constants import (
     MODEL_ORDER,
     OVERSHOOT_SCENARIO_ORDER,
@@ -33,26 +36,9 @@ def load_land_carbon_model(model: str) -> pd.DataFrame:
     return pd.concat(df)
 
 
-def load_historical_carbon_model(model: str) -> pd.DataFrame:
-    return (
-        wr.land_carbon_stock(
-            experiment="overshoot",
-            model=model,
-            forcing="stable",
-            simulation="hist",
-        )
-        .resample("YE")
-        .mean()
-        .to_frame()
-        .query("time < 2024")
-        .assign(model=model)
-    )
-
-
-def load_global_carbon() -> (pd.DataFrame, pd.DataFrame):
+def load_global_carbon() -> pd.DataFrame:
     df = []
-    df_hist = []
-    for model in tqdm.tqdm(wr.models, desc=f"Loading Global Land Carbon"):
+    for model in tqdm.tqdm(wr.models, desc="Loading Global Land Carbon"):
         tqdm.tqdm.write(f"Loading model: {model}")
         if model == "DVM_DOS_TEM":
             tqdm.tqdm.write(f"    Skipping {model} as it is not global")
@@ -60,16 +46,15 @@ def load_global_carbon() -> (pd.DataFrame, pd.DataFrame):
         try:
             data = load_land_carbon_model(model)
             df.append(data)
-            df_hist.append(load_historical_carbon_model(model))
             tqdm.tqdm.write("    Success :)")
         except (NotImplementedError, ValueError, FileNotFoundError):
             tqdm.tqdm.write("    Failure :(")
             continue
-    return pd.concat(df).reset_index(), pd.concat(df_hist).reset_index()
+    return pd.concat(df).reset_index()
 
 
 if __name__ == "__main__":
-    df, df_hist = load_global_carbon()
+    df = load_global_carbon()
     df["year"] = df.time.dt.year
     df["peak_year"] = df.scenario.map(year_of_peak)
 
