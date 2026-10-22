@@ -1,7 +1,11 @@
-import wiemip_registry as wr
-from constants import REVERSIBILITY_SCENARIOS, PATTERNS
-import tqdm
 import pandas as pd
+import tqdm
+
+# pyrefly: ignore[missing-import]
+import wiemip_registry as wr
+
+from constants import PATTERNS, REVERSIBILITY_SCENARIOS
+
 
 def load_N2O_model(model: str) -> pd.DataFrame:
     df = []
@@ -24,21 +28,23 @@ def load_N2O_model(model: str) -> pd.DataFrame:
             df.append(da)
     return pd.concat(df)
 
+
 def load_N2O() -> pd.DataFrame:
     dfn = []
-    for model in tqdm.tqdm(wr.models, desc=f"Loading Global N2O Flux"):
+    for model in tqdm.tqdm(wr.models, desc="Loading Global N2O Flux"):
         if model == "DVM_DOS_TEM":
             tqdm.tqdm.write(f"Skipping {model} as it is not global")
             continue
         try:
             tqdm.tqdm.write(f"Loading {model}...")
             data = load_N2O_model(model)
-            tqdm.tqdm.write(f"     Success")
+            tqdm.tqdm.write("     Success")
             dfn.append(data)
         except (NotImplementedError, ValueError, FileNotFoundError):
-            tqdm.tqdm.write(f"     Failed")
+            tqdm.tqdm.write("     Failed")
             continue
     return pd.concat(dfn).reset_index()
+
 
 if __name__ == "__main__":
     df = load_N2O()
