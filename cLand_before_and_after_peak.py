@@ -89,6 +89,7 @@ if __name__ == "__main__":
         x="change_before_peak",
         y="change_after_peak",
         hue="Model",
+        palette="deep",
     )
     g.set_axis_labels(
         "Carbon gained between 2024 and peak year (PgC)",
@@ -120,6 +121,7 @@ if __name__ == "__main__":
         hue_order=MODEL_ORDER,
         style="Scenario",
         style_order=OVERSHOOT_SCENARIO_ORDER,
+        palette="deep",
     )
     sns.regplot(
         data=plot_df,
@@ -153,6 +155,7 @@ if __name__ == "__main__":
         hue_order=MODEL_ORDER,
         style="Scenario",
         style_order=OVERSHOOT_SCENARIO_ORDER,
+        palette="deep",
     )
     g.set_axis_labels(
         "Carbon gained before peak year centered (PgC)",
