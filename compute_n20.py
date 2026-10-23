@@ -35,6 +35,7 @@ df_n2o = df_n2o.drop(columns=["time", "model", "pattern"]).rename(
 )
 
 scenarios = ["l", "hl", "hl_cf"]
+# f = fair.FAIR(ghg_method="leach2021")
 f = fair.FAIR(ghg_method="leach2021")
 f.define_time(2024, 2300, 1)
 f.define_scenarios(scenarios)
@@ -42,9 +43,8 @@ f.define_configs(["central"])
 
 species, properties = fair.io.read_properties()
 f.define_species(["N2O"], {"N2O": properties["N2O"]})
-
 f.allocate()
-
+f.fill_species_configs()
 
 for scenario in scenarios:
     subset = (
@@ -65,10 +65,10 @@ for scenario in scenarios:
 
 n2o_2024_ppb = 337.0
 fair.interface.initialise(f.concentration, n2o_2024_ppb, specie="N2O")
-fair.interface.initialise(f.temperature, 0)
 fair.interface.initialise(f.forcing, 0)
-fair.interface.initialise(f.airborne_emissions, 0.0, specie="N2O")
+fair.interface.initialise(f.temperature, 0)
+fair.interface.initialise(f.cumulative_emissions, 0)
+fair.interface.initialise(f.airborne_emissions, 0.0)
 fair.interface.initialise(f.ocean_heat_content_change, 0)
-fair.interface.initialise(f.cumulative_emissions, 0.0)
 f.override_defaults("configs_ensemble.csv")
 f.run()
