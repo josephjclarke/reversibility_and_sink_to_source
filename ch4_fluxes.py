@@ -5,6 +5,7 @@ import tqdm
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
 import xarray as xr
+
 from constants import (
     FORCING_DIR,
     OVERSHOOT_SCENARIOS,
@@ -48,7 +49,9 @@ def load_ch4_model(model: str) -> pd.DataFrame:
                 raise ValueError
             tqdm.tqdm.write(f"        fch4 consists of {list(fch4_components)}")
             df.append(
-                pd.concat(add_fch4(df, component) for component, df in fch4_components.items())
+                pd.concat(
+                    add_fch4(df, component) for component, df in fch4_components.items()
+                )
                 .reset_index()
                 .groupby(["time", "model", "scenario", "pattern"], as_index=False)[
                     "fch4"
