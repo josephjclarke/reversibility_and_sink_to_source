@@ -5,12 +5,12 @@ import tqdm
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
 import xarray as xr
-
 from constants import (
     FORCING_DIR,
     OVERSHOOT_SCENARIOS,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
+    LAND_SINK_MEAN_PERIOD
 )
 
 N2O_FLUX_COMPONENTS = ["fN2O", "fN2OFire"]
@@ -113,10 +113,13 @@ if __name__ == "__main__":
     df_T.scenario = df_T.scenario.map(lambda s: s.lower().replace("-", "_"))
 
     df = df.merge(df_T)
+    df["rolling_fN2O"] = df.groupby(["model", "scenario", "pattern"])["fN2O"].transform(
+        lambda s: s.rolling(LAND_SINK_MEAN_PERIOD, min_periods=LAND_SINK_MEAN_PERIOD, center=True).mean()
+    )
 
     plot_df = df.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
-    plot_df["fN2O"] *= 1000.0  # Pg/yr -> Tg/yr
+    plot_df[["fN2O", "rolling_fN2O"]] *= 1000.0  # Pg/yr -> Tg/yr
 
     g = sns.relplot(
         plot_df,
@@ -131,3 +134,17 @@ if __name__ == "__main__":
 
     g.set_axis_labels("Temperature Anomaly (°C)", r"N$_2$O Flux (PgN / yr)")
     g.savefig("figures/n2o_flux_vs_T.pdf")
+
+    g = sns.relplot(
+        plot_df,
+        x="tas_anomaly",
+        y="rolling_fN2O",
+        hue="Model",
+        style="Scenario",
+        palette="deep",
+        kind="line",
+        sort=False,
+        errorbar=("pi", 100)
+    )
+    g.set_axis_labels("Temperature Anomaly (°C)", r"Rolling Mean N$_2$O Flux (PgN / yr)")
+    g.savefig("figures/rolling_n2o_flux_vs_T.pdf")
