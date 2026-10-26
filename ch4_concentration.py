@@ -29,7 +29,7 @@ def run_fair(df_ch4: pd.DataFrame, ch4_2024_ppb: float = 1942.0) -> pd.DataFrame
     f.define_scenarios(scenarios)
     f.define_configs(["central"])
 
-    f.define_species(["CH4"], {"CH4": PROPERTIES["N2O"]})
+    f.define_species(["CH4"], {"CH4": PROPERTIES["CH4"]})
     f.allocate()
     f.fill_species_configs()
 
