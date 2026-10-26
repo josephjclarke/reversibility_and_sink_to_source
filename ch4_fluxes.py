@@ -5,7 +5,6 @@ import tqdm
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
 import xarray as xr
-
 from constants import (
     FORCING_DIR,
     OVERSHOOT_SCENARIOS,
@@ -13,7 +12,13 @@ from constants import (
     PRETTY_PRINTED_SCENARIO_NAMES,
 )
 
-METHANE_FLUX_COMPONENTS = ["wetCH4", "fch4soil"]
+METHANE_FLUX_COMPONENTS = ["wetCH4", "fch4soil", "fCH4Fire"]
+
+
+def add_fch4(df, component):
+    out = df.copy()
+    out["fch4"] = df[component]
+    return out
 
 
 def load_ch4_model(model: str) -> pd.DataFrame:
@@ -37,10 +42,19 @@ def load_ch4_model(model: str) -> pd.DataFrame:
                 .query("time >= 2024 and time <= 2300")
                 .assign(model=model, scenario=scenario, pattern=pattern)
                 for component, da in fch4_components.items()
-                if da.exits()
+                if da.exists()
             }
+            if not fch4_components:
+                raise ValueError
             tqdm.tqdm.write(f"        fch4 consists of {list(fch4_components)}")
-            df.append(sum(fch4_components.values))
+            df.append(
+                pd.concat(add_fch4(df, component) for component, df in fch4_components.items())
+                .reset_index()
+                .groupby(["time", "model", "scenario", "pattern"], as_index=False)[
+                    "fch4"
+                ]
+                .sum()
+            )
     return pd.concat(df)
 
 
@@ -88,7 +102,6 @@ if __name__ == "__main__":
         palette="deep",
         linewidth=0,
         s=10,
-        alpha=0.5,
     )
 
     g.set_axis_labels("Temperature Anomaly (°C)", r"CH$_4$ Flux (TgCH4 / yr)")

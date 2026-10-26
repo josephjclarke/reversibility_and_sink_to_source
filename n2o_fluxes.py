@@ -80,7 +80,6 @@ if __name__ == "__main__":
         palette="deep",
         linewidth=0,
         s=10,
-        alpha=0.5,
     )
 
     g.set_axis_labels("Temperature Anomaly (°C)", r"N$_2$O Flux (PgN / yr)")
