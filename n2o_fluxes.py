@@ -13,27 +13,74 @@ from constants import (
     PRETTY_PRINTED_SCENARIO_NAMES,
 )
 
+N2O_FLUX_COMPONENTS = ["fN2O", "fN2OFire"]
+
+
+def add_fn2o(df, component):
+    out = df.copy()
+    out["fN2O"] = df[component]
+    return out
+
 
 def load_N2O_model(model: str) -> pd.DataFrame:
     df = []
     for scenario in OVERSHOOT_SCENARIOS:
         for pattern in PATTERNS:
-            da = (
-                wr.retrieve_overshoot_variable(
+            fn2o_components = {
+                component: wr.retrieve_overshoot_variable(
                     model=model,
                     forcing=pattern,
                     simulation=scenario,
-                    variable="fN2O",
+                    variable=component,
                 )
-                .latitudinal_sum()
+                for component in N2O_FLUX_COMPONENTS
+            }
+            fn2o_components = {
+                component: da.latitudinal_sum()
                 .to_frame()
                 .resample("YE")
                 .mean()
                 .query("time >= 2024 and time <= 2300")
                 .assign(model=model, scenario=scenario, pattern=pattern)
+                for component, da in fn2o_components.items()
+                if da.exists()
+            }
+            if not fn2o_components:
+                raise ValueError
+            tqdm.tqdm.write(f"        fn2o consists of {list(fn2o_components)}")
+            df.append(
+                pd.concat(
+                    add_fn2o(df, component) for component, df in fn2o_components.items()
+                )
+                .reset_index()
+                .groupby(["time", "model", "scenario", "pattern"], as_index=False)[
+                    "fN2O"
+                ]
+                .sum()
             )
-            df.append(da)
     return pd.concat(df)
+
+
+# def load_N2O_model(model: str) -> pd.DataFrame:
+#     df = []
+#     for scenario in OVERSHOOT_SCENARIOS:
+#         for pattern in PATTERNS:
+#             da = (
+#                 wr.retrieve_overshoot_variable(
+#                     model=model,
+#                     forcing=pattern,
+#                     simulation=scenario,
+#                     variable="fN2O",
+#                 )
+#                 .latitudinal_sum()
+#                 .to_frame()
+#                 .resample("YE")
+#                 .mean()
+#                 .query("time >= 2024 and time <= 2300")
+#                 .assign(model=model, scenario=scenario, pattern=pattern)
+#             )
+#             df.append(da)
+#     return pd.concat(df)
 
 
 def load_N2O() -> pd.DataFrame:
