@@ -1,15 +1,16 @@
 import pandas as pd
+import seaborn as sns
 import tqdm
 
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
-
-from constants import PATTERNS, REVERSIBILITY_SCENARIOS
+import xarray as xr
+from constants import FORCING_DIR, OVERSHOOT_SCENARIOS, PATTERNS, PRETTY_PRINTED_SCENARIO_NAMES
 
 
 def load_N2O_model(model: str) -> pd.DataFrame:
     df = []
-    for scenario in REVERSIBILITY_SCENARIOS:
+    for scenario in OVERSHOOT_SCENARIOS:
         for pattern in PATTERNS:
             da = (
                 wr.retrieve_overshoot_variable(
@@ -38,14 +39,43 @@ def load_N2O() -> pd.DataFrame:
         try:
             tqdm.tqdm.write(f"Loading {model}...")
             data = load_N2O_model(model)
-            tqdm.tqdm.write("     Success")
+            tqdm.tqdm.write("     Success :)")
             dfn.append(data)
         except (NotImplementedError, ValueError, FileNotFoundError):
-            tqdm.tqdm.write("     Failed")
+            tqdm.tqdm.write("     Failed :(")
             continue
     return pd.concat(dfn).reset_index()
 
 
 if __name__ == "__main__":
     df = load_N2O()
+    df["year"] = df.time.dt.year
     df.to_csv("non_co2_data/fN2O.csv", index=False)
+
+    df_T = (
+        xr.open_dataarray(FORCING_DIR / "WIEMIP_GMT_sampled_V0.nc")
+        .to_dataframe("tas_anomaly")
+        .reset_index()
+    ).query("year >= 2024 and year <= 2300")
+    df_T.scenario = df_T.scenario.map(lambda s: s.lower().replace("-", "_"))
+
+    df = df.merge(df_T)
+
+    plot_df = df.rename(columns={"model" : "Model", "scenario" : "Scenario"})
+    plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
+    plot_df["fN2O"] *= 1000.0 #Pg/yr -> Tg/yr
+    
+    g = sns.relplot(
+        plot_df,
+        x="tas_anomaly",
+        y="fN2O",
+        hue="Model",
+        style="Scenario",
+        palette="deep",
+        linewidth=0,
+        s=10,
+        alpha=0.5,
+    )
+
+    g.set_axis_labels("Temperature Anomaly (°C)", r"N$_2$O Flux (PgN / yr)")
+    g.savefig("figures/n2o_flux_vs_T.pdf")
