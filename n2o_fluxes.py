@@ -5,7 +5,12 @@ import tqdm
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
 import xarray as xr
-from constants import FORCING_DIR, OVERSHOOT_SCENARIOS, PATTERNS, PRETTY_PRINTED_SCENARIO_NAMES
+from constants import (
+    FORCING_DIR,
+    OVERSHOOT_SCENARIOS,
+    PATTERNS,
+    PRETTY_PRINTED_SCENARIO_NAMES,
+)
 
 
 def load_N2O_model(model: str) -> pd.DataFrame:
@@ -61,10 +66,10 @@ if __name__ == "__main__":
 
     df = df.merge(df_T)
 
-    plot_df = df.rename(columns={"model" : "Model", "scenario" : "Scenario"})
+    plot_df = df.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
-    plot_df["fN2O"] *= 1000.0 #Pg/yr -> Tg/yr
-    
+    plot_df["fN2O"] *= 1000.0  # Pg/yr -> Tg/yr
+
     g = sns.relplot(
         plot_df,
         x="tas_anomaly",

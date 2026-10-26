@@ -1,0 +1,122 @@
+import fair
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import xarray as xr
+from constants import (
+    FORCING_DIR,
+    OVERSHOOT_SCENARIO_ORDER,
+    PRETTY_PRINTED_SCENARIO_NAMES,
+)
+
+SPECIES, PROPERTIES = fair.io.read_properties()
+PgN_to_MtN2O = 1000.0 * (44.013 / 28.014)
+
+
+df_T = (
+    xr.open_dataarray(FORCING_DIR / "WIEMIP_GMT_sampled_V0.nc")
+    .to_dataframe("tas_anomaly")
+    .reset_index()
+).query("year >= 2024 and year <= 2300")
+df_T.scenario = df_T.scenario.map(lambda s: s.lower().replace("-", "_"))
+
+
+def run_fair(df_n2o: pd.DataFrame, n2o_2024_ppb: float = 337.7) -> pd.DataFrame:
+    scenarios = df_n2o.scenario.unique()
+    f = fair.FAIR(ghg_method="leach2021", temperature_prescribed=True)
+    f.define_time(2024, 2300, 1)
+    f.define_scenarios(scenarios)
+    f.define_configs(["central"])
+
+    f.define_species(["N2O"], {"N2O": PROPERTIES["N2O"]})
+    f.allocate()
+    f.fill_species_configs()
+
+    for scenario in scenarios:
+        subset = (
+            df_n2o.query("scenario == @scenario").set_index("year")["fN2O"].sort_index()
+        )
+        years = np.arange(2024, 2300)
+        emissions = subset.reindex(years)
+        fair.interface.fill(
+            f.emissions,
+            emissions.to_numpy() * PgN_to_MtN2O,
+            scenario=scenario,
+            config="central",
+            specie="N2O",
+        )
+        fair.interface.fill(
+            f.temperature,
+            df_T[df_T.scenario == scenario].tas_anomaly.to_numpy(),
+            scenario=scenario,
+            config="central",
+            layer=0,
+        )
+
+    fair.interface.initialise(f.concentration, n2o_2024_ppb, specie="N2O")
+    fair.interface.initialise(f.forcing, 0)
+    fair.interface.initialise(f.cumulative_emissions, 0)
+    fair.interface.initialise(f.ocean_heat_content_change, 0)
+    fair.interface.initialise(f.airborne_emissions, 0.0)
+
+    fair.interface.fill(
+        f.species_configs["baseline_concentration"], n2o_2024_ppb, specie="N2O"
+    )
+
+    f.override_defaults("additional_data/configs_ensemble.csv")
+    f.run()
+
+    concs = (
+        f.concentration.sel(specie="N2O", config="central")
+        .drop_vars(["specie", "config"])
+        .to_dataframe("N2O")
+        .reset_index()
+        .rename(columns={"timebounds": "year"})
+    )
+    forcing = (
+        f.forcing.sel(specie="N2O", config="central")
+        .drop_vars(["specie", "config"])
+        .to_dataframe("forcing")
+        .reset_index()
+        .rename(columns={"timebounds": "year"})
+    )
+    return concs.merge(forcing, on=["year", "scenario"])
+
+
+if __name__ == "__main__":
+    df = pd.read_csv("non_co2_data/fN2O.csv")
+
+    n2o = (
+        (df.groupby(["model", "pattern"]).apply(run_fair, include_groups=False))
+        .reset_index(level=2, drop=True)
+        .reset_index()
+    )
+
+    plot_df = n2o.rename(columns={"model": "Model", "scenario": "Scenario"})
+    plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
+    g = sns.relplot(
+        plot_df,
+        x="year",
+        y="N2O",
+        hue="Model",
+        style="Scenario",
+        style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
+        kind="line",
+        errorbar=("pi", 100),
+    )
+    g.set_axis_labels("Year", "N$_2$O Concentration (ppb)")
+    g.savefig("figures/n2o_concentration.pdf")
+
+    g = sns.relplot(
+        plot_df,
+        x="year",
+        y="forcing",
+        hue="Model",
+        style="Scenario",
+        style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
+        kind="line",
+        errorbar=("pi", 100),
+    )
+    g.set_axis_labels("Year", "N$_2$O Radiative Forcing (W/m2)")
+    g.savefig("figures/n2o_forcing.pdf")
