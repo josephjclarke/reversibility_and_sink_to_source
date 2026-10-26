@@ -1,0 +1,95 @@
+import pandas as pd
+import seaborn as sns
+import tqdm
+
+# pyrefly: ignore[missing-import]
+import wiemip_registry as wr
+import xarray as xr
+
+from constants import (
+    FORCING_DIR,
+    OVERSHOOT_SCENARIOS,
+    PATTERNS,
+    PRETTY_PRINTED_SCENARIO_NAMES,
+)
+
+METHANE_FLUX_COMPONENTS = ["wetCH4", "fch4soil"]
+
+
+def load_ch4_model(model: str) -> pd.DataFrame:
+    df = []
+    for scenario in OVERSHOOT_SCENARIOS:
+        for pattern in PATTERNS:
+            fch4_components = {
+                component: wr.retrieve_overshoot_variable(
+                    model=model,
+                    forcing=pattern,
+                    simulation=scenario,
+                    variable=component,
+                )
+                for component in METHANE_FLUX_COMPONENTS
+            }
+            fch4_components = {
+                component: da.latitudinal_sum()
+                .to_frame()
+                .resample("YE")
+                .mean()
+                .query("time >= 2024 and time <= 2300")
+                .assign(model=model, scenario=scenario, pattern=pattern)
+                for component, da in fch4_components.items()
+                if da.exits()
+            }
+            tqdm.tqdm.write(f"        fch4 consists of {list(fch4_components)}")
+            df.append(sum(fch4_components.values))
+    return pd.concat(df)
+
+
+def load_ch4() -> pd.DataFrame:
+    df = []
+    for model in tqdm.tqdm(wr.models, desc="Loading Global ch4 Flux"):
+        if model == "DVM_DOS_TEM":
+            tqdm.tqdm.write(f"Skipping {model} as it is not global")
+            continue
+        try:
+            tqdm.tqdm.write(f"Loading {model}...")
+            data = load_ch4_model(model)
+            tqdm.tqdm.write("     Success :)")
+            df.append(data)
+        except (NotImplementedError, ValueError, FileNotFoundError):
+            tqdm.tqdm.write("     Failed :(")
+            continue
+    return pd.concat(df).reset_index()
+
+
+if __name__ == "__main__":
+    df = load_ch4()
+    df["year"] = df.time.dt.year
+    df.to_csv("non_co2_data/fCH4.csv", index=False)
+
+    df_T = (
+        xr.open_dataarray(FORCING_DIR / "WIEMIP_GMT_sampled_V0.nc")
+        .to_dataframe("tas_anomaly")
+        .reset_index()
+    ).query("year >= 2024 and year <= 2300")
+    df_T.scenario = df_T.scenario.map(lambda s: s.lower().replace("-", "_"))
+
+    df = df.merge(df_T)
+
+    plot_df = df.rename(columns={"model": "Model", "scenario": "Scenario"})
+    plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
+    plot_df["fch4"] *= 1000.0  # Pg/yr -> Tg/yr
+
+    g = sns.relplot(
+        plot_df,
+        x="tas_anomaly",
+        y="fch4",
+        hue="Model",
+        style="Scenario",
+        palette="deep",
+        linewidth=0,
+        s=10,
+        alpha=0.5,
+    )
+
+    g.set_axis_labels("Temperature Anomaly (°C)", r"CH$_4$ Flux (TgCH4 / yr)")
+    g.savefig("figures/ch4_flux_vs_T.pdf")
