@@ -11,7 +11,7 @@ from constants import (
     OVERSHOOT_SCENARIOS,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
-    LAND_SINK_MEAN_PERIOD
+    LAND_SINK_MEAN_PERIOD,
 )
 
 METHANE_FLUX_COMPONENTS = ["wetCH4", "fch4soil", "fCH4Fire"]
@@ -94,12 +94,14 @@ if __name__ == "__main__":
     df = df.merge(df_T)
 
     df["rolling_fch4"] = df.groupby(["model", "scenario", "pattern"])["fch4"].transform(
-        lambda s: s.rolling(LAND_SINK_MEAN_PERIOD, min_periods=LAND_SINK_MEAN_PERIOD, center=True).mean()
+        lambda s: s.rolling(
+            LAND_SINK_MEAN_PERIOD, min_periods=LAND_SINK_MEAN_PERIOD, center=True
+        ).mean()
     )
 
     plot_df = df.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
-    plot_df[["fch4","rolling_fch4"]] *= 1000.0  # Pg/yr -> Tg/yr
+    plot_df[["fch4", "rolling_fch4"]] *= 1000.0  # Pg/yr -> Tg/yr
 
     g = sns.relplot(
         plot_df,
@@ -124,7 +126,23 @@ if __name__ == "__main__":
         palette="deep",
         kind="line",
         sort=False,
-        errorbar=("pi", 100)
+        errorbar=("pi", 100),
     )
-    g.set_axis_labels("Temperature Anomaly (°C)", r"Rolling Mean CH$_4$ Flux (TgCH4 / yr)")
+    g.set_axis_labels(
+        "Temperature Anomaly (°C)", r"Rolling Mean CH$_4$ Flux (TgCH4 / yr)"
+    )
     g.savefig("figures/rolling_ch4_flux_vs_T.pdf")
+
+    g = sns.relplot(
+        plot_df,
+        x="year",
+        y="rolling_fch4",
+        hue="Model",
+        style="Scenario",
+        palette="deep",
+        kind="line",
+        sort=False,
+        errorbar=("pi", 100),
+    )
+    g.set_axis_labels("Year", r"Rolling Mean CH$_4$ Flux (TgCH4 / yr)")
+    g.savefig("figures/rolling_ch4_flux_vs_time.pdf")
