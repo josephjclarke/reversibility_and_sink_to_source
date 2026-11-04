@@ -5,13 +5,12 @@ import tqdm
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
 import xarray as xr
-
 from constants import (
     FORCING_DIR,
+    LAND_SINK_MEAN_PERIOD,
     OVERSHOOT_SCENARIOS,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
-    LAND_SINK_MEAN_PERIOD,
 )
 
 METHANE_FLUX_COMPONENTS = ["wetCH4", "fch4soil", "fCH4Fire"]
@@ -23,42 +22,47 @@ def add_fch4(df, component):
     return out
 
 
+scenarios_and_patterns = [
+    (scenario, pattern) for scenario in OVERSHOOT_SCENARIOS for pattern in PATTERNS
+] + [("hist", "stable")]
+
+
 def load_ch4_model(model: str) -> pd.DataFrame:
     df = []
-    for scenario in OVERSHOOT_SCENARIOS:
-        for pattern in PATTERNS:
-            fch4_components = {
-                component: wr.retrieve_overshoot_variable(
-                    model=model,
-                    forcing=pattern,
-                    simulation=scenario,
-                    variable=component,
-                )
-                for component in METHANE_FLUX_COMPONENTS
-            }
-            fch4_components = {
-                component: da.latitudinal_sum()
-                .to_frame()
-                .resample("YE")
-                .mean()
-                .query("time >= 2024 and time <= 2300")
-                .assign(model=model, scenario=scenario, pattern=pattern)
-                for component, da in fch4_components.items()
-                if da.exists()
-            }
-            if not fch4_components:
-                raise ValueError
-            tqdm.tqdm.write(f"        fch4 consists of {list(fch4_components)}")
-            df.append(
-                pd.concat(
-                    add_fch4(df, component) for component, df in fch4_components.items()
-                )
-                .reset_index()
-                .groupby(["time", "model", "scenario", "pattern"], as_index=False)[
-                    "fch4"
-                ]
-                .sum()
+    for scenario, pattern in scenarios_and_patterns:
+        timestring = (
+            "time >= 2024 and time <= 2300" if scenario != "hist" else "time < 2024"
+        )
+        fch4_components = {
+            component: wr.retrieve_overshoot_variable(
+                model=model,
+                forcing=pattern,
+                simulation=scenario,
+                variable=component,
             )
+            for component in METHANE_FLUX_COMPONENTS
+        }
+        fch4_components = {
+            component: da.latitudinal_sum()
+            .to_frame()
+            .resample("YE")
+            .mean()
+            .query(timestring)
+            .assign(model=model, scenario=scenario, pattern=pattern)
+            for component, da in fch4_components.items()
+            if da.exists()
+        }
+        if not fch4_components:
+            raise ValueError
+        tqdm.tqdm.write(f"        fch4 consists of {list(fch4_components)}")
+        df.append(
+            pd.concat(
+                add_fch4(df, component) for component, df in fch4_components.items()
+            )
+            .reset_index()
+            .groupby(["time", "model", "scenario", "pattern"], as_index=False)["fch4"]
+            .sum()
+        )
     return pd.concat(df)
 
 
@@ -91,7 +95,7 @@ if __name__ == "__main__":
     ).query("year >= 2024 and year <= 2300")
     df_T.scenario = df_T.scenario.map(lambda s: s.lower().replace("-", "_"))
 
-    df = df.merge(df_T)
+    df = df.query("scenario != 'hist'").merge(df_T)
 
     df["rolling_fch4"] = df.groupby(["model", "scenario", "pattern"])["fch4"].transform(
         lambda s: s.rolling(

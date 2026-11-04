@@ -7,10 +7,10 @@ import wiemip_registry as wr
 import xarray as xr
 from constants import (
     FORCING_DIR,
+    LAND_SINK_MEAN_PERIOD,
     OVERSHOOT_SCENARIOS,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
-    LAND_SINK_MEAN_PERIOD,
 )
 
 N2O_FLUX_COMPONENTS = ["fN2O", "fN2OFire"]
@@ -22,65 +22,48 @@ def add_fn2o(df, component):
     return out
 
 
+scenarios_and_patterns = [
+    (scenario, pattern) for scenario in OVERSHOOT_SCENARIOS for pattern in PATTERNS
+] + [("hist", "stable")]
+
+
 def load_N2O_model(model: str) -> pd.DataFrame:
     df = []
-    for scenario in OVERSHOOT_SCENARIOS:
-        for pattern in PATTERNS:
-            fn2o_components = {
-                component: wr.retrieve_overshoot_variable(
-                    model=model,
-                    forcing=pattern,
-                    simulation=scenario,
-                    variable=component,
-                )
-                for component in N2O_FLUX_COMPONENTS
-            }
-            fn2o_components = {
-                component: da.latitudinal_sum()
-                .to_frame()
-                .resample("YE")
-                .mean()
-                .query("time >= 2024 and time <= 2300")
-                .assign(model=model, scenario=scenario, pattern=pattern)
-                for component, da in fn2o_components.items()
-                if da.exists()
-            }
-            if not fn2o_components:
-                raise ValueError
-            tqdm.tqdm.write(f"        fn2o consists of {list(fn2o_components)}")
-            df.append(
-                pd.concat(
-                    add_fn2o(df, component) for component, df in fn2o_components.items()
-                )
-                .reset_index()
-                .groupby(["time", "model", "scenario", "pattern"], as_index=False)[
-                    "fN2O"
-                ]
-                .sum()
+    for scenario, pattern in scenarios_and_patterns:
+        timestring = (
+            "time >= 2024 and time <= 2300" if scenario != "hist" else "time < 2024"
+        )
+        fn2o_components = {
+            component: wr.retrieve_overshoot_variable(
+                model=model,
+                forcing=pattern,
+                simulation=scenario,
+                variable=component,
             )
+            for component in N2O_FLUX_COMPONENTS
+        }
+        fn2o_components = {
+            component: da.latitudinal_sum()
+            .to_frame()
+            .resample("YE")
+            .mean()
+            .query(timestring)
+            .assign(model=model, scenario=scenario, pattern=pattern)
+            for component, da in fn2o_components.items()
+            if da.exists()
+        }
+        if not fn2o_components:
+            raise ValueError
+        tqdm.tqdm.write(f"        fn2o consists of {list(fn2o_components)}")
+        df.append(
+            pd.concat(
+                add_fn2o(df, component) for component, df in fn2o_components.items()
+            )
+            .reset_index()
+            .groupby(["time", "model", "scenario", "pattern"], as_index=False)["fN2O"]
+            .sum()
+        )
     return pd.concat(df)
-
-
-# def load_N2O_model(model: str) -> pd.DataFrame:
-#     df = []
-#     for scenario in OVERSHOOT_SCENARIOS:
-#         for pattern in PATTERNS:
-#             da = (
-#                 wr.retrieve_overshoot_variable(
-#                     model=model,
-#                     forcing=pattern,
-#                     simulation=scenario,
-#                     variable="fN2O",
-#                 )
-#                 .latitudinal_sum()
-#                 .to_frame()
-#                 .resample("YE")
-#                 .mean()
-#                 .query("time >= 2024 and time <= 2300")
-#                 .assign(model=model, scenario=scenario, pattern=pattern)
-#             )
-#             df.append(da)
-#     return pd.concat(df)
 
 
 def load_N2O() -> pd.DataFrame:
@@ -112,7 +95,7 @@ if __name__ == "__main__":
     ).query("year >= 2024 and year <= 2300")
     df_T.scenario = df_T.scenario.map(lambda s: s.lower().replace("-", "_"))
 
-    df = df.merge(df_T)
+    df = df.query("scenario != 'hist'").merge(df_T)
     df["rolling_fN2O"] = df.groupby(["model", "scenario", "pattern"])["fN2O"].transform(
         lambda s: s.rolling(
             LAND_SINK_MEAN_PERIOD, min_periods=LAND_SINK_MEAN_PERIOD, center=True
