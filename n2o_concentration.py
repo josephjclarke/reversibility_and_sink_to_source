@@ -3,7 +3,6 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 import xarray as xr
-
 from constants import (
     FORCING_DIR,
     OVERSHOOT_SCENARIO_ORDER,
@@ -18,14 +17,14 @@ df_T = (
     xr.open_dataarray(FORCING_DIR / "WIEMIP_GMT_sampled_V0.nc")
     .to_dataframe("tas_anomaly")
     .reset_index()
-).query("year >= 2024 and year <= 2300")
+).query("year >= 1850 and year <= 2300")
 df_T.scenario = df_T.scenario.map(lambda s: s.lower().replace("-", "_"))
 
 
 def run_fair(df_n2o: pd.DataFrame, n2o_2024_ppb: float = 337.7) -> pd.DataFrame:
     scenarios = df_n2o.scenario.unique()
     f = fair.FAIR(ghg_method="leach2021", temperature_prescribed=True)
-    f.define_time(2024, 2300, 1)
+    f.define_time(df_n2o.year.min(), df_n2o.year.max() + 1, 1)
     f.define_scenarios(scenarios)
     f.define_configs(["central"])
 
@@ -33,11 +32,12 @@ def run_fair(df_n2o: pd.DataFrame, n2o_2024_ppb: float = 337.7) -> pd.DataFrame:
     f.allocate()
     f.fill_species_configs()
 
+    years = np.arange(df_n2o.year.min(), df_n2o.year.max() + 1)
     for scenario in scenarios:
         subset = (
             df_n2o.query("scenario == @scenario").set_index("year")["fN2O"].sort_index()
         )
-        years = np.arange(2024, 2300)
+        baseline_emissions =  df_n2o.query("scenario == @scenario and year <= 1900").fN2O.mean()
         emissions = subset.reindex(years)
         fair.interface.fill(
             f.emissions,
@@ -48,21 +48,25 @@ def run_fair(df_n2o: pd.DataFrame, n2o_2024_ppb: float = 337.7) -> pd.DataFrame:
         )
         fair.interface.fill(
             f.temperature,
-            df_T[df_T.scenario == scenario].tas_anomaly.to_numpy(),
+            df_T[
+                (df_T.scenario == scenario) & (df_T.year >= years.min())
+            ].tas_anomaly.to_numpy(),
             scenario=scenario,
             config="central",
             layer=0,
         )
+        
+        fair.interface.fill(f.species_configs["baseline_emissions"], baseline_emissions * PgN_to_MtN2O ,specie="N2O")
 
-    fair.interface.initialise(f.concentration, n2o_2024_ppb, specie="N2O")
+    # fair.interface.initialise(f.concentration, n2o_2024_ppb, specie="N2O")
     fair.interface.initialise(f.forcing, 0)
     fair.interface.initialise(f.cumulative_emissions, 0)
     fair.interface.initialise(f.ocean_heat_content_change, 0)
     fair.interface.initialise(f.airborne_emissions, 0.0)
 
-    fair.interface.fill(
-        f.species_configs["baseline_concentration"], n2o_2024_ppb, specie="N2O"
-    )
+    # fair.interface.fill(
+    #     f.species_configs["baseline_concentration"], n2o_2024_ppb, specie="N2O"
+    # )
 
     f.override_defaults("additional_data/configs_ensemble.csv")
     f.run()
@@ -87,6 +91,20 @@ def run_fair(df_n2o: pd.DataFrame, n2o_2024_ppb: float = 337.7) -> pd.DataFrame:
 if __name__ == "__main__":
     df = pd.read_csv("non_co2_data/fN2O.csv")
 
+    df_hist = df.query("scenario == 'hist'").copy()
+    df_scenarios = df.query("scenario != 'hist'").copy()
+
+    df_hist = pd.concat(
+        [
+            df_hist.assign(scenario=scenario, pattern=pattern)
+            for scenario in df_scenarios.scenario.unique()
+            for pattern in df_scenarios.pattern.unique()
+        ],
+        ignore_index=True,
+    )
+
+    df = pd.concat([df_hist, df_scenarios], ignore_index=True).reset_index(drop=True)
+
     n2o = (
         (df.groupby(["model", "pattern"]).apply(run_fair, include_groups=False))
         .reset_index(level=2, drop=True)
@@ -106,7 +124,7 @@ if __name__ == "__main__":
         errorbar=("pi", 100),
     )
     g.set_axis_labels("Year", "N$_2$O Concentration (ppb)")
-    g.savefig("figures/n2o_concentration.pdf")
+    g.savefig("figures/n2o_concentration_full.pdf")
 
     g = sns.relplot(
         plot_df,
@@ -119,4 +137,35 @@ if __name__ == "__main__":
         errorbar=("pi", 100),
     )
     g.set_axis_labels("Year", "N$_2$O Radiative Forcing (W/m2)")
+    g.savefig("figures/n2o_forcing_full.pdf")
+
+
+    plot_df = plot_df.query("year >= 2024")
+    plot_df["dN2O"] = plot_df.groupby(["Model","Scenario","pattern"]).N2O.transform(lambda x: x - x.iloc[0])
+    plot_df["dforcing"] = plot_df.groupby(["Model","Scenario","pattern"]).forcing.transform(lambda x: x - x.iloc[0])
+
+    g = sns.relplot(
+        plot_df,
+        x="year",
+        y="dN2O",
+        hue="Model",
+        style="Scenario",
+        style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
+        kind="line",
+        errorbar=("pi", 100),
+    )
+    g.set_axis_labels("Year", "Change in N$_2$O Concentration (ppb)")
+    g.savefig("figures/n2o_concentration.pdf")
+
+    g = sns.relplot(
+        plot_df,
+        x="year",
+        y="dforcing",
+        hue="Model",
+        style="Scenario",
+        style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
+        kind="line",
+        errorbar=("pi", 100),
+    )
+    g.set_axis_labels("Year", "Change in N$_2$O Radiative Forcing (Wm$^2$)")
     g.savefig("figures/n2o_forcing.pdf")
