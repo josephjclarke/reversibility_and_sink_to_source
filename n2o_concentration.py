@@ -37,7 +37,9 @@ def run_fair(df_n2o: pd.DataFrame, n2o_2024_ppb: float = 337.7) -> pd.DataFrame:
         subset = (
             df_n2o.query("scenario == @scenario").set_index("year")["fN2O"].sort_index()
         )
-        baseline_emissions =  df_n2o.query("scenario == @scenario and year <= 1900").fN2O.mean()
+        baseline_emissions = df_n2o.query(
+            "scenario == @scenario and year <= 1900"
+        ).fN2O.mean()
         emissions = subset.reindex(years)
         fair.interface.fill(
             f.emissions,
@@ -55,8 +57,12 @@ def run_fair(df_n2o: pd.DataFrame, n2o_2024_ppb: float = 337.7) -> pd.DataFrame:
             config="central",
             layer=0,
         )
-        
-        fair.interface.fill(f.species_configs["baseline_emissions"], baseline_emissions * PgN_to_MtN2O ,specie="N2O")
+
+        fair.interface.fill(
+            f.species_configs["baseline_emissions"],
+            baseline_emissions * PgN_to_MtN2O,
+            specie="N2O",
+        )
 
     # fair.interface.initialise(f.concentration, n2o_2024_ppb, specie="N2O")
     fair.interface.initialise(f.forcing, 0)
@@ -139,10 +145,13 @@ if __name__ == "__main__":
     g.set_axis_labels("Year", "N$_2$O Radiative Forcing (W/m2)")
     g.savefig("figures/n2o_forcing_full.pdf")
 
-
     plot_df = plot_df.query("year >= 2024")
-    plot_df["dN2O"] = plot_df.groupby(["Model","Scenario","pattern"]).N2O.transform(lambda x: x - x.iloc[0])
-    plot_df["dforcing"] = plot_df.groupby(["Model","Scenario","pattern"]).forcing.transform(lambda x: x - x.iloc[0])
+    plot_df["dN2O"] = plot_df.groupby(["Model", "Scenario", "pattern"]).N2O.transform(
+        lambda x: x - x.iloc[0]
+    )
+    plot_df["dforcing"] = plot_df.groupby(
+        ["Model", "Scenario", "pattern"]
+    ).forcing.transform(lambda x: x - x.iloc[0])
 
     g = sns.relplot(
         plot_df,
@@ -152,7 +161,8 @@ if __name__ == "__main__":
         style="Scenario",
         style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
         kind="line",
-        errorbar=("pi", 100),
+        errorbar=None,
+        palette="deep",
     )
     g.set_axis_labels("Year", "Change in N$_2$O Concentration (ppb)")
     g.savefig("figures/n2o_concentration.pdf")
@@ -165,7 +175,8 @@ if __name__ == "__main__":
         style="Scenario",
         style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
         kind="line",
-        errorbar=("pi", 100),
+        errorbar=None,
+        palette="deep",
     )
     g.set_axis_labels("Year", "Change in N$_2$O Radiative Forcing (Wm$^2$)")
     g.savefig("figures/n2o_forcing.pdf")

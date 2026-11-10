@@ -37,7 +37,9 @@ def run_fair(df_ch4: pd.DataFrame, ch4_2024_ppb: float = 1942.0) -> pd.DataFrame
         subset = (
             df_ch4.query("scenario == @scenario").set_index("year")["fch4"].sort_index()
         )
-        baseline_emissions =  df_ch4.query("scenario == @scenario and year <= 1900").fch4.mean()
+        baseline_emissions = df_ch4.query(
+            "scenario == @scenario and year <= 1900"
+        ).fch4.mean()
         emissions = subset.reindex(years)
         fair.interface.fill(
             f.emissions,
@@ -56,13 +58,16 @@ def run_fair(df_ch4: pd.DataFrame, ch4_2024_ppb: float = 1942.0) -> pd.DataFrame
             layer=0,
         )
 
-        fair.interface.fill(f.species_configs["baseline_emissions"], baseline_emissions * PgCH4_to_MtCH4 ,specie="CH4")
+        fair.interface.fill(
+            f.species_configs["baseline_emissions"],
+            baseline_emissions * PgCH4_to_MtCH4,
+            specie="CH4",
+        )
 
     fair.interface.initialise(f.forcing, 0)
     fair.interface.initialise(f.cumulative_emissions, 0)
     fair.interface.initialise(f.ocean_heat_content_change, 0)
     fair.interface.initialise(f.airborne_emissions, 0.0)
-
 
     # fair.interface.fill(
     #     f.species_configs["baseline_concentration"], ch4_2024_ppb, specie="CH4"
@@ -90,7 +95,7 @@ def run_fair(df_ch4: pd.DataFrame, ch4_2024_ppb: float = 1942.0) -> pd.DataFrame
 
 if __name__ == "__main__":
     df = pd.read_csv("non_co2_data/fCH4.csv")
-    
+
     df_hist = df.query("scenario == 'hist'").copy()
     df_scenarios = df.query("scenario != 'hist'").copy()
 
@@ -140,9 +145,13 @@ if __name__ == "__main__":
     g.savefig("figures/ch4_forcing_full.pdf")
 
     plot_df = plot_df.query("year >= 2024")
-    plot_df["dCH4"] = plot_df.groupby(["Model","Scenario","pattern"]).CH4.transform(lambda x: x - x.iloc[0])
-    plot_df["dforcing"] = plot_df.groupby(["Model","Scenario","pattern"]).forcing.transform(lambda x: x - x.iloc[0])
-    
+    plot_df["dCH4"] = plot_df.groupby(["Model", "Scenario", "pattern"]).CH4.transform(
+        lambda x: x - x.iloc[0]
+    )
+    plot_df["dforcing"] = plot_df.groupby(
+        ["Model", "Scenario", "pattern"]
+    ).forcing.transform(lambda x: x - x.iloc[0])
+
     g = sns.relplot(
         plot_df,
         x="year",
@@ -151,7 +160,8 @@ if __name__ == "__main__":
         style="Scenario",
         style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
         kind="line",
-        errorbar=("pi", 100),
+        errorbar=None,
+        palette="deep",
     )
     g.set_axis_labels("Year", "Change in CH$_4$ Concentration (ppb)")
     g.savefig("figures/ch4_concentration.pdf")
@@ -164,7 +174,8 @@ if __name__ == "__main__":
         style="Scenario",
         style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
         kind="line",
-        errorbar=("pi", 100),
+        errorbar=None,
+        palette="deep",
     )
     g.set_axis_labels("Year", "Change in CH$_4$ Radiative Forcing (Wm$^2$)")
     g.savefig("figures/ch4_forcing.pdf")

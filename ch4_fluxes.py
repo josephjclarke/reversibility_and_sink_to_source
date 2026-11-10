@@ -54,7 +54,7 @@ def load_ch4_model(model: str) -> pd.DataFrame:
         }
         if not fch4_components:
             raise ValueError
-        tqdm.tqdm.write(f"        fch4 consists of {list(fch4_components)}")
+        tqdm.tqdm.write(f"        fch4 consists of {list(fch4_components)} for {scenario}, {pattern}")
         df.append(
             pd.concat(
                 add_fch4(df, component) for component, df in fch4_components.items()
