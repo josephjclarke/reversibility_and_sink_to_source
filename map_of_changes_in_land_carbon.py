@@ -2,6 +2,7 @@ import cartopy.crs as ccrs
 import matplotlib.pyplot as plt
 import numpy as np
 import tqdm
+import seaborn as sns
 
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
@@ -78,6 +79,9 @@ if __name__ == "__main__":
 
     vmax = float(np.abs(plot_da).quantile(0.95))
     vmin = -vmax
+
+    sns.set_context("paper", font_scale=2) # even though we don't use seaborn here...
+
 
     fig, axs = plt.subplots(
         nrows=3,

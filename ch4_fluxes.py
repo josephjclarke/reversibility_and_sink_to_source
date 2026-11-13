@@ -107,6 +107,8 @@ if __name__ == "__main__":
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
     plot_df[["fch4", "rolling_fch4"]] *= 1000.0  # Pg/yr -> Tg/yr
 
+    sns.set_context("paper", font_scale=2)
+
     g = sns.relplot(
         plot_df,
         x="tas_anomaly",

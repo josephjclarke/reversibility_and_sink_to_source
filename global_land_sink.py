@@ -74,6 +74,9 @@ if __name__ == "__main__":
 
     nbp.scenario = nbp.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
+
+    sns.set_context("paper", font_scale=2)
+
     g = sns.relplot(
         nbp,
         x="time",

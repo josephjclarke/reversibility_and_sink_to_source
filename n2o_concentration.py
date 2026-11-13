@@ -119,6 +119,8 @@ if __name__ == "__main__":
 
     plot_df = n2o.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
+    sns.set_context("paper", font_scale=2)
+
     g = sns.relplot(
         plot_df,
         x="year",

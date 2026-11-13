@@ -84,6 +84,9 @@ if __name__ == "__main__":
         .reset_index()
     )
 
+    sns.set_context("paper", font_scale=2)
+
+
     g = sns.lmplot(
         data=carbon.rename(columns={"model": "Model"}),
         x="change_before_peak",

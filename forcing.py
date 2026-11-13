@@ -50,6 +50,7 @@ titles = {
     "co2": r"CO$_2$ (ppmv)",
 }
 
+sns.set_context("paper", font_scale=2)
 
 g = sns.relplot(
     df.query("scenario in @SCENARIOS_TO_PLOT").replace(titles),
