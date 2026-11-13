@@ -28,7 +28,7 @@ if __name__ == "__main__":
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
     plot_df.Pattern = plot_df.Pattern.map(lambda s: s.upper())
 
-    sns.set_context("paper", font_scale=2)
+    sns.set_context("paper")
 
     g = sns.catplot(
         data=plot_df,

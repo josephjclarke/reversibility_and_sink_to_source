@@ -72,6 +72,9 @@ if __name__ == "__main__":
         + f"In fact they are {set(MODEL_ORDER)=}, {set(nbp.model)=}"
     )
 
+    print(nbp.groupby(["scenario", "model", "pattern"])["land_sink"].min().groupby("scenario").agg(["mean", "std"]).reset_index())
+
+
     nbp.scenario = nbp.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
 

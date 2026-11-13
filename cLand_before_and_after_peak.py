@@ -84,7 +84,7 @@ if __name__ == "__main__":
         .reset_index()
     )
 
-    sns.set_context("paper", font_scale=2)
+    sns.set_context("paper")
 
 
     g = sns.lmplot(
