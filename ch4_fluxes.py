@@ -137,7 +137,7 @@ if __name__ == "__main__":
     g.set_axis_labels(
         "Temperature Anomaly (°C)", r"Rolling Mean CH$_4$ Flux (TgCH4 / yr)"
     )
-    g.savefig("figures/rolling_ch4_flux_vs_T.pdf")
+    g.savefig("figures/rolling_ch4_flux_vs_T_errorbar.pdf")
 
     g = sns.relplot(
         plot_df,
@@ -152,3 +152,30 @@ if __name__ == "__main__":
     )
     g.set_axis_labels("Year", r"Rolling Mean CH$_4$ Flux (TgCH4 / yr)")
     g.savefig("figures/rolling_ch4_flux_vs_time.pdf")
+
+    g = sns.relplot(
+        plot_df,
+        x="tas_anomaly",
+        y="rolling_fch4",
+        hue="Model",
+        style="Scenario",
+        palette="deep",
+        kind="line",
+        sort=False,
+        errorbar=None,
+        linewidth=2,
+    )
+    sns.scatterplot(
+        data=plot_df,
+        x="tas_anomaly",
+        y="fch4",
+        hue="Model",
+        palette="deep",
+        alpha=0.12,
+        legend=False,
+        ax=g.ax,
+    )
+    g.set_axis_labels(
+        "Temperature Anomaly (°C)", r"CH$_4$ Flux (TgCH4 / yr)"
+    )
+    g.savefig("figures/rolling_ch4_flux_vs_T.pdf")

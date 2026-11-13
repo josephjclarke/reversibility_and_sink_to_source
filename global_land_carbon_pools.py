@@ -137,7 +137,7 @@ if __name__ == "__main__":
 
     df.scenario = df.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
-    sns.set_context("paper")
+    sns.set_context("paper", font_scale=2)
 
 
     g = sns.FacetGrid(
@@ -147,7 +147,7 @@ if __name__ == "__main__":
         hue_order=REVERSIBILITY_SCENARIO_ORDER,
         col_order=["Land Carbon", "Vegetation Carbon", "Soil Carbon"],
         palette="deep",
-        height=4,
+        height=6,
         aspect=1.2,
     )
     g.map_dataframe(plot_modelpattern_and_take_mean, x="time", y="carbon")
