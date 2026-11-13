@@ -7,7 +7,9 @@ from constants import (
     FORCING_DIR,
     OVERSHOOT_SCENARIO_ORDER,
     PRETTY_PRINTED_SCENARIO_NAMES,
+    LAND_SINK_MEAN_PERIOD
 )
+import matplotlib.pyplot as plt
 
 SPECIES, PROPERTIES = fair.io.read_properties()
 PgCH4_to_MtCH4 = 1000.0
@@ -182,3 +184,46 @@ if __name__ == "__main__":
     )
     g.set_axis_labels("Year", "Change in CH$_4$ Radiative Forcing (Wm$^2$)")
     g.savefig("figures/ch4_forcing.pdf")
+
+    flux_df = df_scenarios.merge(df_T)
+    flux_df["rolling_fch4"] = flux_df.groupby(["model", "scenario", "pattern"])["fch4"].transform(
+        lambda s: s.rolling(
+            LAND_SINK_MEAN_PERIOD, min_periods=LAND_SINK_MEAN_PERIOD, center=True
+        ).mean()
+    )
+    flux_df = flux_df.rename(columns={"model": "Model", "scenario": "Scenario"})
+    flux_df.Scenario = flux_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
+    flux_df[["fch4", "rolling_fch4"]] *= 1000.0  # Pg/yr -> Tg/yr
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
+    
+    shared = dict(
+        hue="Model",
+        style="Scenario",
+        style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
+        palette="deep",
+        errorbar=None,
+    )
+    
+    sns.lineplot(
+        data=flux_df, x="tas_anomaly", y="rolling_fch4",
+        sort=False, linewidth=2, legend=False, ax=ax1, **shared,
+    )
+    sns.scatterplot(
+        data=flux_df, x="tas_anomaly", y="fch4",
+        hue="Model", palette="deep", alpha=0.12, legend=False, ax=ax1,
+    )
+    ax1.set(
+        xlabel="Temperature Anomaly (°C)",
+        ylabel=r"CH$_4$ Flux (TgCH$_4$ / yr)",
+    )
+    
+    sns.lineplot(data=plot_df, x="year", y="dCH4", ax=ax2, **shared)
+    ax2.set(
+        xlabel="Year",
+        ylabel=r"Change in CH$_4$ Concentration (ppb)",
+    )
+    
+    sns.move_legend(ax2, "center left", bbox_to_anchor=(1, 0.5), frameon=False)
+    sns.despine(fig=fig)
+    fig.savefig("figures/ch4_flux_and_conc.pdf", bbox_inches="tight")
