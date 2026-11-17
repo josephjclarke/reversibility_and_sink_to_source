@@ -31,12 +31,17 @@ def load_ch4_model(model: str) -> pd.DataFrame:
     df = []
     for scenario, pattern in scenarios_and_patterns:
         timestring = (
-            "time >= 2024 and time <= 2300" if scenario != "hist" else "time < 2024"
+            "time >= 2024 and time <= 2301" if scenario != "hist" else "time < 2024"
         )
+        if model == "LPX_Bern" and scenario == "hist":
+            tqdm.tqdm.write("        LPX_bern has its historical scenario using ukesm!")
+            loading_pattern = "ukesm"
+        else:
+            loading_pattern = pattern
         fch4_components = {
             component: wr.retrieve_overshoot_variable(
                 model=model,
-                forcing=pattern,
+                forcing=loading_pattern,
                 simulation=scenario,
                 variable=component,
             )

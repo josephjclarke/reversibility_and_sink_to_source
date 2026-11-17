@@ -11,3 +11,4 @@ python ch4_fluxes.py
 python ch4_concentration.py
 python n2o_fluxes.py
 python n2o_concentration.py
+python compute_concentrations.py
