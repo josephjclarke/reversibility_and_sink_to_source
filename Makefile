@@ -8,7 +8,7 @@ FIGURES  := co2_and_temperature_forcing global_land_sink_vs_time \
             N2O_flux_conc_forcing
 TARGETS  := $(FIGURES:%=$(FIGDIR)/%.pdf)
 
-REGISTRY_PATH := $(shell python -c "import os, wiemip_registry as m; f = m.__file__; print(os.path.dirname(f) if os.path.basename(f) == '__init__.py' else f)")
+REGISTRY_PATH := /opt/tljh/user/lib/python3.12/site-packages/wiemip_registry
 REGISTRY_FILES := $(shell find $(REGISTRY_PATH) -type f -name '*.py' 2>/dev/null)
 
 COMMON_DEPS := constants.py $(REGISTRY_FILES)
@@ -34,7 +34,7 @@ all: $(TARGETS)
 
 # ---- Extra (non-script) dependencies ----
 $(FIGDIR)/co2_and_temperature.pdf:   additional_data/forcing/WIEMIP_CO2_V1.nc additional_data/forcing/WIEMIP_GMT_sampled_V0.nc
-$(FIGDIR)/CH4_flux_conc_forcing.pdf: non_co2_data/fCH4.csv
+$(FIGDIR)/CH4_flux_conc_forcing.pdf: non_co2_data/fCH4.csv additional_data/forcing/emissions_1750-2500_WIEMIP_v1.6.0.csv additional_data/configs_ensemble.csv
 $(FIGDIR)/N2O_flux_conc_forcing.pdf: non_co2_data/fN2O.csv
 
 non_co2_data/fCH4.csv: ch4_fluxes.py $(COMMON_DEPS)
