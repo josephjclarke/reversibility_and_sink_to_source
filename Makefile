@@ -8,14 +8,10 @@ FIGURES  := co2_and_temperature global_land_sink_vs_time \
             N2O_flux_conc_forcing
 TARGETS  := $(FIGURES:%=$(FIGDIR)/%.pdf)
 
-# ---- Dependencies shared by everything ----
-OUTPUT_DIR    := $(HOME)/wiemip/overshoot/output
-OUTPUT_FILES  := $(shell find $(OUTPUT_DIR) -type f 2>/dev/null)
-
 REGISTRY_PATH := $(shell python -c "import os, wiemip_registry as m; f = m.__file__; print(os.path.dirname(f) if os.path.basename(f) == '__init__.py' else f)")
 REGISTRY_FILES := $(shell find $(REGISTRY_PATH) -type f -name '*.py' 2>/dev/null)
 
-COMMON_DEPS := constants.py $(OUTPUT_FILES) $(REGISTRY_FILES)
+COMMON_DEPS := constants.py $(REGISTRY_FILES)
 
 # ---- Which script produces which figure ----
 SCRIPT_co2_and_temperature               := forcing.py
