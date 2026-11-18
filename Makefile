@@ -1,7 +1,7 @@
 FIGDIR   := paper_figures
 
 # Names as they appear in paper_figures/
-FIGURES  := co2_and_temperature global_land_sink_vs_time \
+FIGURES  := co2_and_temperature_forcing global_land_sink_vs_time \
             gained_lost_carbon_relative_to_VL sink_to_source_time \
             global_carbon_changes carbon_vs_latitude \
             hl_minus_l_map_cLand_absolute CH4_flux_conc_forcing \
@@ -14,7 +14,7 @@ REGISTRY_FILES := $(shell find $(REGISTRY_PATH) -type f -name '*.py' 2>/dev/null
 COMMON_DEPS := constants.py $(REGISTRY_FILES)
 
 # ---- Which script produces which figure ----
-SCRIPT_co2_and_temperature               := forcing.py
+SCRIPT_co2_and_temperature_forcing               := forcing.py
 SCRIPT_global_land_sink_vs_time          := global_land_sink.py
 SCRIPT_gained_lost_carbon_relative_to_VL := cLand_before_and_after_peak.py
 SCRIPT_sink_to_source_time               := time_of_transition.py
