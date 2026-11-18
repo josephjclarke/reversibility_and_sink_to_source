@@ -37,7 +37,7 @@ SRCNAME_N2O_flux_conc_forcing := N2O_conc_forcing_flux
 all: $(TARGETS)
 
 # ---- Extra (non-script) dependencies ----
-$(FIGDIR)/co2_and_temperature.pdf:   additional_data/forcing/WIEMIP_CO2_V1.nc WIEMIP_GMT_sampled_V0.nc
+$(FIGDIR)/co2_and_temperature.pdf:   additional_data/forcing/WIEMIP_CO2_V1.nc additional_data/forcing/WIEMIP_GMT_sampled_V0.nc
 $(FIGDIR)/CH4_flux_conc_forcing.pdf: non_co2_data/fCH4.csv
 $(FIGDIR)/N2O_flux_conc_forcing.pdf: non_co2_data/fN2O.csv
 
