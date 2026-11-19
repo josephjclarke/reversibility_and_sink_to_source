@@ -7,7 +7,7 @@ FORCING_DIR = Path("additional_data/forcing")
 
 
 OVERSHOOT_SCENARIOS = ["vl", "l", "ml", "hl"]
-REVERSIBILITY_SCENARIOS = ["l", "hl", "hl_cf"]
+REVERSIBILITY_SCENARIOS = ["l", "hl", "hl_ctap"]
 LAND_SINK_MEAN_PERIOD = 21
 PATTERNS = ["ukesm", "gfdl", "ipsl"]
 
@@ -28,7 +28,7 @@ PRETTY_PRINTED_SCENARIO_NAMES = {
     "l": "L",
     "ml": "ML",
     "hl": "HL",
-    "hl_cf": "HL-CTAP",
+    "hl_ctap": "HL-CTAP",
 }
 
 
