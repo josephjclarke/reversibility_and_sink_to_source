@@ -1,3 +1,6 @@
 *.pyc
 *.pdf
 *.ipynb*
+.vscode
+pyproject.toml
+uv.lock
