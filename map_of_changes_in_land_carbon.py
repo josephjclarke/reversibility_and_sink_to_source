@@ -1,8 +1,8 @@
 import cartopy.crs as ccrs
 import matplotlib.pyplot as plt
 import numpy as np
-import tqdm
 import seaborn as sns
+import tqdm
 
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
@@ -49,7 +49,7 @@ def load_carbon():
                 ]
             )
             tqdm.tqdm.write("    Success :)")
-        except (NotImplementedError, ValueError, FileNotFoundError):
+        except NotImplementedError, ValueError, FileNotFoundError:
             tqdm.tqdm.write("    Failure :(")
             continue
 
@@ -80,8 +80,7 @@ if __name__ == "__main__":
     vmax = float(np.abs(plot_da).quantile(0.95))
     vmin = -vmax
 
-    sns.set_context("paper") # even though we don't use seaborn here...
-
+    sns.set_context("paper")  # even though we don't use seaborn here...
 
     fig, axs = plt.subplots(
         nrows=3,
