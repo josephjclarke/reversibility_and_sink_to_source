@@ -47,7 +47,7 @@ def load_global_carbon() -> pd.DataFrame:
             data = load_land_carbon_model(model)
             df.append(data)
             tqdm.tqdm.write("    Success :)")
-        except (NotImplementedError, ValueError, FileNotFoundError):
+        except NotImplementedError, ValueError, FileNotFoundError:
             tqdm.tqdm.write("    Failure :(")
             continue
     return pd.concat(df).reset_index()
@@ -61,7 +61,9 @@ if __name__ == "__main__":
     df["baseline_year"] = baseline_year
 
     if (baseline_year != 2024).any():
-        print("Something strange is going on: minimum year is not 2024 for some models.")
+        print(
+            "Something strange is going on: minimum year is not 2024 for some models."
+        )
         print(
             df.loc[baseline_year != 2024, ["model", "year"]]
             .drop_duplicates()
@@ -82,7 +84,9 @@ if __name__ == "__main__":
                         g.loc[
                             g["year"] == g["peak_year"].iloc[0], "land_carbon_PgC"
                         ].iloc[0]
-                        - g.loc[g["year"] == g["baseline_year"], "land_carbon_PgC"].iloc[0]
+                        - g.loc[
+                            g["year"] == g["baseline_year"], "land_carbon_PgC"
+                        ].iloc[0]
                     ),
                     "change_after_peak": (
                         g.loc[
@@ -97,7 +101,6 @@ if __name__ == "__main__":
     )
 
     sns.set_context("paper")
-
 
     g = sns.lmplot(
         data=carbon.rename(columns={"model": "Model"}),
