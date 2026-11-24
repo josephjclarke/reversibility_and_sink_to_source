@@ -164,7 +164,7 @@ if __name__ == "__main__":
     fig.colorbar(
         axs[0, 0].collections[0],
         ax=axs.ravel().tolist(),
-        label="HL - L Land Carbon (kgC $m^{2}$)",
+        label="HL - L Land Carbon (kgC m^${-2}$)",
         extend="both",
     )
 
