@@ -57,6 +57,18 @@ if __name__ == "__main__":
     df = load_global_carbon()
     df["year"] = df.time.dt.year
     df["peak_year"] = df.scenario.map(year_of_peak)
+    baseline_year = df.groupby("model")["year"].transform("min")
+    df["baseline_year"] = baseline_year
+
+    if (baseline_year != 2024).any():
+        print("Something strange is going on: minimum year is not 2024 for some models.")
+        print(
+            df.loc[baseline_year != 2024, ["model", "year"]]
+            .drop_duplicates()
+            .sort_values(["model", "year"])
+            .groupby("model")["year"]
+            .min()
+        )
 
     group_cols = ["model", "scenario", "pattern"]
 
@@ -70,7 +82,7 @@ if __name__ == "__main__":
                         g.loc[
                             g["year"] == g["peak_year"].iloc[0], "land_carbon_PgC"
                         ].iloc[0]
-                        - g.loc[g["year"] == 2024, "land_carbon_PgC"].iloc[0]
+                        - g.loc[g["year"] == g["baseline_year"], "land_carbon_PgC"].iloc[0]
                     ),
                     "change_after_peak": (
                         g.loc[
