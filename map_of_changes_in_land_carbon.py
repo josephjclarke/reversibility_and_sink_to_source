@@ -49,7 +49,7 @@ def load_carbon():
                 ]
             )
             tqdm.tqdm.write("    Success :)")
-        except NotImplementedError, ValueError, FileNotFoundError:
+        except (NotImplementedError, ValueError, FileNotFoundError):
             tqdm.tqdm.write("    Failure :(")
             continue
 

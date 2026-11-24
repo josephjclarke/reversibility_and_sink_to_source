@@ -47,7 +47,7 @@ def load_global_carbon() -> pd.DataFrame:
             data = load_land_carbon_model(model)
             df.append(data)
             tqdm.tqdm.write("    Success :)")
-        except NotImplementedError, ValueError, FileNotFoundError:
+        except (NotImplementedError, ValueError, FileNotFoundError):
             tqdm.tqdm.write("    Failure :(")
             continue
     return pd.concat(df).reset_index()
