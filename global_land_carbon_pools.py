@@ -10,6 +10,7 @@ from constants import (
     PRETTY_PRINTED_SCENARIO_NAMES,
     REVERSIBILITY_SCENARIO_ORDER,
     REVERSIBILITY_SCENARIOS,
+    MODEL_ORDER
 )
 
 
@@ -95,6 +96,10 @@ def load_global_carbon(pool: str) -> pd.DataFrame:
         tqdm.tqdm.write(f"Loading model: {model}")
         if model == "DVM_DOS_TEM":
             tqdm.tqdm.write(f"    Skipping {model} as it is not global")
+            continue
+
+        if model not in MODEL_ORDER:
+            tqdm.tqdm.write(f"    Skipping {model}")
             continue
 
         try:

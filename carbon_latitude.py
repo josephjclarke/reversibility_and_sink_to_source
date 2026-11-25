@@ -12,6 +12,7 @@ from constants import (
     REVERSIBILITY_SCENARIO_ORDER,
     REVERSIBILITY_SCENARIOS,
     year_of_peak,
+    MODEL_ORDER
 )
 
 GROUP_COLS = ["time", "model", "scenario", "pattern", "model|pattern", "year"]
@@ -89,6 +90,9 @@ def load_carbon():
             tqdm.tqdm.write(f"Loading model: {model}")
             if model == "DVM_DOS_TEM":
                 tqdm.tqdm.write(f"Skipping {model} as it is not global")
+                continue
+            if model not in MODEL_ORDER:
+                tqdm.tqdm.write(f"    Skipping {model}")
                 continue
             try:
                 carbon = load_func(model)
