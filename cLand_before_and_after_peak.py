@@ -1,6 +1,7 @@
 import pandas as pd
 import seaborn as sns
 import tqdm
+import scipy.stats
 
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
@@ -13,7 +14,6 @@ from constants import (
     PRETTY_PRINTED_SCENARIO_NAMES,
     year_of_peak,
 )
-
 
 def load_land_carbon_model(model: str) -> pd.DataFrame:
     df = []
@@ -168,6 +168,16 @@ if __name__ == "__main__":
 
     plot_df = carbon.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
+
+    x = plot_df["gain_mean_centered"]
+    y = plot_df["loss_mean_centered"]
+    res = scipy.stats.linregress(x, y)
+    sign = "+" if res.intercept >= 0 else "-"
+    print(
+        f"y = {res.slope:.3f}x {sign} {abs(res.intercept):.3f}  "
+        f"(R² = {res.rvalue**2:.3f}, p = {res.pvalue:.3g})"
+    )
+    
     g = sns.relplot(
         plot_df,
         x="gain_mean_centered",
@@ -175,11 +185,12 @@ if __name__ == "__main__":
         hue="Model",
         hue_order=MODEL_ORDER,
         style="Scenario",
-        style_order=OVERSHOOT_SCENARIO_ORDER,
+        style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
         palette="deep",
     )
+    sns.regplot(data=plot_df, x="gain_mean_centered", y="loss_mean_centered", scatter=False, ax=g.ax, color="black")
     g.set_axis_labels(
-        "Carbon gained before peak year centered (PgC)",
-        "Carbon Lost After the Peak Year centered (PgC)",
+        "Pre-peak carbon gain anomaly (PgC)",
+        "Post-peak carbon loss anomaly (PgC)",
     )
     g.savefig("figures/gained_lost_carbon_relative_to_mean.pdf")
