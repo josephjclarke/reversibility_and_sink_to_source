@@ -1,5 +1,6 @@
 import seaborn as sns
 from matplotlib.lines import Line2D
+import pandas as pd
 
 from constants import (
     MODEL_ORDER,
@@ -16,19 +17,62 @@ if __name__ == "__main__":
     nbp["peak_year"] = nbp.scenario.map(year_of_peak)
     nbp["years_after_peak"] = nbp.year - nbp.peak_year
 
+    # transition_times = (
+    #     nbp[(nbp["years_after_peak"] > 0) & (nbp["land_sink"] < 0)]
+    #     .groupby(["model", "scenario", "pattern"], as_index=False)["years_after_peak"]
+    #     .min()
+    # )
+
     transition_times = (
-        nbp[(nbp["years_after_peak"] > 0) & (nbp["land_sink"] < 0)]
-        .groupby(["model", "scenario", "pattern"], as_index=False)["years_after_peak"]
-        .min()
+    nbp.groupby(["model", "scenario", "years_after_peak"], as_index=False)["land_sink"]
+    .mean()
+    .sort_values("years_after_peak")
+    .assign(
+        sign_change=lambda df: (
+            df["land_sink"].lt(0)
+            != df.groupby(["model", "scenario"])["land_sink"].shift().lt(0)
+        )
     )
+    .query("sign_change")
+    .groupby(["model", "scenario"], as_index=False)["years_after_peak"]
+    .first()
+    )
+
+    wiemip_mean = (
+    transition_times.groupby("scenario", as_index=False)["years_after_peak"]
+    .mean()
+    .assign(model="WIEMIP mean")
+    )
+    print(wiemip_mean)
+
+    transition_times = pd.concat([transition_times, wiemip_mean], ignore_index=True)
 
     plot_df = transition_times.copy().rename(
-        columns={"pattern": "Pattern", "model": "Model", "scenario": "Scenario"}
+        columns={"model": "Model", "scenario": "Scenario"}
     )
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
-    plot_df.Pattern = plot_df.Pattern.map(lambda s: s.upper())
 
     sns.set_context("paper")
+
+    palette = dict(
+        zip(MODEL_ORDER, sns.color_palette("deep", n_colors=len(MODEL_ORDER)))
+    )
+    palette["WIEMIP mean"] = "black"
+
+    g = sns.catplot(
+        data=plot_df,
+        x="Scenario",
+        y="years_after_peak",
+        hue="Model",
+        kind="bar",
+        palette=palette,
+        order=OVERSHOOT_SCENARIO_ORDER,
+        hue_order=MODEL_ORDER + ["WIEMIP mean"],
+        height=6,
+        aspect=2,
+    )
+    g.set_axis_labels("Scenario", "Years from peak to sink to sink-source transition")
+    g.savefig("figures/sink_to_source_time.pdf")
 
     g = sns.catplot(
         data=plot_df,
@@ -57,7 +101,7 @@ if __name__ == "__main__":
     g.add_legend(legend_data=legend_data, title="Model")
 
     g.set_axis_labels("Years from peak to sink to sink-source transition", "Scenario")
-    g.savefig("figures/sink_to_source_time.pdf")
+    g.savefig("figures/sink_to_source_time_points.pdf")
 
     g = sns.displot(
         data=plot_df,
