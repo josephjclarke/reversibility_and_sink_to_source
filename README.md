@@ -2,6 +2,6 @@
 
 To produce the figures, run
 ```{bash}
-sh run.sh 
+make
 ```
 on the [wiemip jupyter hub](https://wiemip-hub.org).

@@ -1,9 +1,7 @@
 import pandas as pd
 import seaborn as sns
 import tqdm
-
-# pyrefly: ignore[missing-import]
-import wiemip_registry as wr
+import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 from matplotlib.lines import Line2D
 
 from constants import (
@@ -72,15 +70,19 @@ if __name__ == "__main__":
         + f"In fact they are {set(MODEL_ORDER)=}, {set(nbp.model)=}"
     )
 
-    print(nbp.groupby(["scenario", "model", "pattern"])["land_sink"].agg(
-        initial="first",
-        minimum="min",
-        final="last",
-    ).groupby("scenario").agg(["mean", "std"]).reset_index())
-
+    print(
+        nbp.groupby(["scenario", "model", "pattern"])["land_sink"]
+        .agg(
+            initial="first",
+            minimum="min",
+            final="last",
+        )
+        .groupby("scenario")
+        .agg(["mean", "std"])
+        .reset_index()
+    )
 
     nbp.scenario = nbp.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
-
 
     sns.set_context("paper", font_scale=2)
 

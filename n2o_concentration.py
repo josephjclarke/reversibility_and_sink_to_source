@@ -1,15 +1,16 @@
 import fair
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
 import xarray as xr
+
 from constants import (
     FORCING_DIR,
+    LAND_SINK_MEAN_PERIOD,
     OVERSHOOT_SCENARIO_ORDER,
     PRETTY_PRINTED_SCENARIO_NAMES,
-    LAND_SINK_MEAN_PERIOD
 )
-import matplotlib.pyplot as plt
 
 SPECIES, PROPERTIES = fair.io.read_properties()
 PgN_to_MtN2O = 1000.0 * (44.013 / 28.014)
@@ -186,7 +187,9 @@ if __name__ == "__main__":
     g.savefig("figures/n2o_forcing.pdf")
 
     flux_df = df_scenarios.merge(df_T)
-    flux_df["rolling_fN2O"] = flux_df.groupby(["model", "scenario", "pattern"])["fN2O"].transform(
+    flux_df["rolling_fN2O"] = flux_df.groupby(["model", "scenario", "pattern"])[
+        "fN2O"
+    ].transform(
         lambda s: s.rolling(
             LAND_SINK_MEAN_PERIOD, min_periods=LAND_SINK_MEAN_PERIOD, center=True
         ).mean()
@@ -196,34 +199,46 @@ if __name__ == "__main__":
     flux_df[["fN2O", "rolling_fN2O"]] *= 1000.0  # Pg/yr -> Tg/yr
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
-    
-    shared = dict(
-        hue="Model",
-        style="Scenario",
-        style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
-        palette="deep",
-        errorbar=None,
-    )
-    
+
+    shared = {
+        "hue": "Model",
+        "style": "Scenario",
+        "style_order": OVERSHOOT_SCENARIO_ORDER[::-1],
+        "palette": "deep",
+        "errorbar": None,
+    }
+
     sns.lineplot(
-        data=flux_df, x="tas_anomaly", y="rolling_fN2O",
-        sort=False, linewidth=2, legend=False, ax=ax1, **shared,
+        data=flux_df,
+        x="tas_anomaly",
+        y="rolling_fN2O",
+        sort=False,
+        linewidth=2,
+        legend=False,
+        ax=ax1,
+        **shared,
     )
     sns.scatterplot(
-        data=flux_df, x="tas_anomaly", y="fN2O",
-        hue="Model", palette="deep", alpha=0.12, legend=False, ax=ax1,
+        data=flux_df,
+        x="tas_anomaly",
+        y="fN2O",
+        hue="Model",
+        palette="deep",
+        alpha=0.12,
+        legend=False,
+        ax=ax1,
     )
     ax1.set(
         xlabel="Temperature Anomaly (°C)",
         ylabel=r"N$_2$O Flux (Tg N / yr)",
     )
-    
+
     sns.lineplot(data=plot_df, x="year", y="dN2O", ax=ax2, **shared)
     ax2.set(
         xlabel="Year",
         ylabel=r"Change in N$_2$O Concentration (ppb)",
     )
-    
+
     sns.move_legend(ax2, "center left", bbox_to_anchor=(1, 0.5), frameon=False)
     sns.despine(fig=fig)
     fig.savefig("figures/n2o_flux_and_conc.pdf", bbox_inches="tight")

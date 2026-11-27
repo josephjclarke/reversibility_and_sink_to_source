@@ -1,10 +1,9 @@
 import pandas as pd
 import seaborn as sns
 import tqdm
-
-# pyrefly: ignore[missing-import]
-import wiemip_registry as wr
+import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 import xarray as xr
+
 from constants import (
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,
@@ -59,7 +58,9 @@ def load_ch4_model(model: str) -> pd.DataFrame:
         }
         if not fch4_components:
             raise ValueError
-        tqdm.tqdm.write(f"        fch4 consists of {list(fch4_components)} for {scenario}, {pattern}")
+        tqdm.tqdm.write(
+            f"        fch4 consists of {list(fch4_components)} for {scenario}, {pattern}"
+        )
         df.append(
             pd.concat(
                 add_fch4(df, component) for component, df in fch4_components.items()
@@ -180,7 +181,5 @@ if __name__ == "__main__":
         legend=False,
         ax=g.ax,
     )
-    g.set_axis_labels(
-        "Temperature Anomaly (°C)", r"CH$_4$ Flux (TgCH4 / yr)"
-    )
+    g.set_axis_labels("Temperature Anomaly (°C)", r"CH$_4$ Flux (TgCH4 / yr)")
     g.savefig("figures/rolling_ch4_flux_vs_T.pdf")

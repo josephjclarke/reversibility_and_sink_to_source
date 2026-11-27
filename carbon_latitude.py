@@ -2,17 +2,15 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 import tqdm
-
-# pyrefly: ignore[missing-import]
-import wiemip_registry as wr
+import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 
 from constants import (
+    MODEL_ORDER,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
     REVERSIBILITY_SCENARIO_ORDER,
     REVERSIBILITY_SCENARIOS,
     year_of_peak,
-    MODEL_ORDER
 )
 
 GROUP_COLS = ["time", "model", "scenario", "pattern", "model|pattern", "year"]
@@ -172,7 +170,6 @@ if __name__ == "__main__":
     melted["scenario"] = melted["scenario"].map(PRETTY_PRINTED_SCENARIO_NAMES)
 
     sns.set_context("paper")
-
 
     g = sns.FacetGrid(
         melted,

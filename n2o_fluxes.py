@@ -1,10 +1,9 @@
 import pandas as pd
 import seaborn as sns
 import tqdm
-
-# pyrefly: ignore[missing-import]
-import wiemip_registry as wr
+import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 import xarray as xr
+
 from constants import (
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,
@@ -59,7 +58,9 @@ def load_N2O_model(model: str) -> pd.DataFrame:
         }
         if not fn2o_components:
             raise ValueError
-        tqdm.tqdm.write(f"        fn2o consists of {list(fn2o_components)} for {scenario}, {pattern}")
+        tqdm.tqdm.write(
+            f"        fn2o consists of {list(fn2o_components)} for {scenario}, {pattern}"
+        )
         df.append(
             pd.concat(
                 add_fn2o(df, component) for component, df in fn2o_components.items()
@@ -112,7 +113,6 @@ if __name__ == "__main__":
     plot_df[["fN2O", "rolling_fN2O"]] *= 1000.0  # Pg/yr -> Tg/yr
 
     sns.set_context("paper")
-
 
     g = sns.relplot(
         plot_df,
@@ -181,7 +181,5 @@ if __name__ == "__main__":
         legend=False,
         ax=g.ax,
     )
-    g.set_axis_labels(
-        "Temperature Anomaly (°C)", r"N$_2$O Flux (PgN / yr)"
-    )
+    g.set_axis_labels("Temperature Anomaly (°C)", r"N$_2$O Flux (PgN / yr)")
     g.savefig("figures/rolling_n2o_flux_vs_T.pdf")

@@ -205,7 +205,13 @@ if __name__ == "__main__":
 
         fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(20, 8))
 
-        palette = {m : c for m,c in zip(MODEL_ORDER, sns.color_palette("deep", n_colors=len(MODEL_ORDER))) if m in conc_and_forcing["Model"].unique()}
+        palette = {
+            m: c
+            for m, c in zip(
+                MODEL_ORDER, sns.color_palette("deep", n_colors=len(MODEL_ORDER))
+            )
+            if m in conc_and_forcing["Model"].unique()
+        }
         shared = {
             "hue": "Model",
             "style": "Scenario",

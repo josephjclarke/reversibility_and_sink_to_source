@@ -1,10 +1,8 @@
 import pandas as pd
+import scipy.stats
 import seaborn as sns
 import tqdm
-import scipy.stats
-
-# pyrefly: ignore[missing-import]
-import wiemip_registry as wr
+import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 
 from constants import (
     MODEL_ORDER,
@@ -14,6 +12,7 @@ from constants import (
     PRETTY_PRINTED_SCENARIO_NAMES,
     year_of_peak,
 )
+
 
 def load_land_carbon_model(model: str) -> pd.DataFrame:
     df = []
@@ -172,24 +171,26 @@ if __name__ == "__main__":
             g["gain_mean_centered"],
             g["loss_mean_centered"],
         )
-    
-        results.append({
-            "model": model,
-            "gradient": res.slope,
-            "intercept": res.intercept,
-            "R²": res.rvalue**2,
-            "p-value": res.pvalue,
-            "n": len(g),
-        })
+
+        results.append(
+            {
+                "model": model,
+                "gradient": res.slope,
+                "intercept": res.intercept,
+                "R²": res.rvalue**2,
+                "p-value": res.pvalue,
+                "n": len(g),
+            }
+        )
 
     regression_df = pd.DataFrame(results)
 
-    print("")
-    print("="*60)
+    print()
+    print("=" * 60)
     print("Fits for individual models")
     print(regression_df.to_string(index=False, float_format="{:.3f}".format))
-    print("="*60)
-    
+    print("=" * 60)
+
     plot_df = carbon.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
@@ -198,16 +199,15 @@ if __name__ == "__main__":
     res = scipy.stats.linregress(x, y)
     sign = "+" if res.intercept >= 0 else "-"
 
-    print("")
-    print("="*60)
+    print()
+    print("=" * 60)
     print("Fit for all models")
     print(
         f"y = {res.slope:.3f}x {sign} {abs(res.intercept):.3f}  "
         f"(R² = {res.rvalue**2:.3f}, p = {res.pvalue:.3g})"
     )
-    print("="*60)
-    
-    
+    print("=" * 60)
+
     g = sns.relplot(
         plot_df,
         x="gain_mean_centered",
@@ -218,7 +218,14 @@ if __name__ == "__main__":
         style_order=OVERSHOOT_SCENARIO_ORDER[::-1],
         palette="deep",
     )
-    sns.regplot(data=plot_df, x="gain_mean_centered", y="loss_mean_centered", scatter=False, ax=g.ax, color="black")
+    sns.regplot(
+        data=plot_df,
+        x="gain_mean_centered",
+        y="loss_mean_centered",
+        scatter=False,
+        ax=g.ax,
+        color="black",
+    )
     g.set_axis_labels(
         "Pre-peak carbon gain anomaly (PgC)",
         "Post-peak carbon loss anomaly (PgC)",

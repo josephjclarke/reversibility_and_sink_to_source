@@ -1,9 +1,8 @@
 import pandas as pd
 import seaborn as sns
 import tqdm
+import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 
-# pyrefly: ignore[missing-import]
-import wiemip_registry as wr
 from constants import (
     MODEL_ORDER,
     PATTERNS,
@@ -159,7 +158,7 @@ if __name__ == "__main__":
     g.add_legend(title="Scenario", frameon=False)
     g.savefig("figures/global_carbon_changes.pdf")
 
-    print("")
+    print()
     print("=" * 60)
     print(
         df.query("pool != 0")

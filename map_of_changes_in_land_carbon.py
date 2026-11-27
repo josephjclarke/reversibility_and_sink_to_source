@@ -3,12 +3,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 import tqdm
-
-# pyrefly: ignore[missing-import]
-import wiemip_registry as wr
+import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 import xarray as xr
 
-from constants import PATTERNS, REVERSIBILITY_SCENARIOS, year_of_peak, MODEL_ORDER
+from constants import MODEL_ORDER, PATTERNS, REVERSIBILITY_SCENARIOS, year_of_peak
 
 year_labels = {
     year_of_peak("hl"): "HL Peak Year",

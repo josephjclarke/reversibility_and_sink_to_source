@@ -1,6 +1,6 @@
+import pandas as pd
 import seaborn as sns
 from matplotlib.lines import Line2D
-import pandas as pd
 
 from constants import (
     MODEL_ORDER,
@@ -17,31 +17,27 @@ if __name__ == "__main__":
     nbp["peak_year"] = nbp.scenario.map(year_of_peak)
     nbp["years_after_peak"] = nbp.year - nbp.peak_year
 
-    # transition_times = (
-    #     nbp[(nbp["years_after_peak"] > 0) & (nbp["land_sink"] < 0)]
-    #     .groupby(["model", "scenario", "pattern"], as_index=False)["years_after_peak"]
-    #     .min()
-    # )
-
     transition_times = (
-    nbp.groupby(["model", "scenario", "years_after_peak"], as_index=False)["land_sink"]
-    .mean()
-    .sort_values("years_after_peak")
-    .assign(
-        sign_change=lambda df: (
-            df["land_sink"].lt(0)
-            != df.groupby(["model", "scenario"])["land_sink"].shift().lt(0)
+        nbp.groupby(["model", "scenario", "years_after_peak"], as_index=False)[
+            "land_sink"
+        ]
+        .mean()
+        .sort_values("years_after_peak")
+        .assign(
+            sign_change=lambda df: (
+                df["land_sink"].lt(0)
+                != df.groupby(["model", "scenario"])["land_sink"].shift().lt(0)
+            )
         )
-    )
-    .query("sign_change")
-    .groupby(["model", "scenario"], as_index=False)["years_after_peak"]
-    .first()
+        .query("sign_change")
+        .groupby(["model", "scenario"], as_index=False)["years_after_peak"]
+        .first()
     )
 
     wiemip_mean = (
-    transition_times.groupby("scenario", as_index=False)["years_after_peak"]
-    .mean()
-    .assign(model="WIEMIP mean")
+        transition_times.groupby("scenario", as_index=False)["years_after_peak"]
+        .mean()
+        .assign(model="WIEMIP mean")
     )
     print(wiemip_mean)
 
