@@ -73,6 +73,7 @@ if __name__ == "__main__":
     )
 
     print(nbp.groupby(["scenario", "model", "pattern"])["land_sink"].agg(
+        initial="first",
         minimum="min",
         final="last",
     ).groupby("scenario").agg(["mean", "std"]).reset_index())
