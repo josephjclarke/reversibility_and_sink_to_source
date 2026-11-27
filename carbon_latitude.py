@@ -15,7 +15,7 @@ from constants import (
 
 GROUP_COLS = ["time", "model", "scenario", "pattern", "model|pattern", "year"]
 VALUE_COLS = ["Vegetation Carbon", "Soil Carbon", "Land Carbon"]
-REGRID_LAT = np.arange(-90.0, 90.0, 1.0)
+REGRID_LAT = np.arange(-60.0, 80.0, 1.0)
 
 
 def load_veg_carbon_model(model: str) -> pd.DataFrame:
@@ -140,7 +140,7 @@ def plot_models_and_mean_melted(data, **kwargs):
 
 
 if __name__ == "__main__":
-    df = load_carbon()
+    df = load_carbon().query("-60.0 <= lat <= 80.0")
 
     df[["Land Carbon", "Vegetation Carbon", "Soil Carbon"]] = df.groupby(
         ["model", "scenario", "pattern", "lat"]
@@ -156,7 +156,7 @@ if __name__ == "__main__":
         year_of_peak("hl") + 200: "HL Peak Year + 200",
     }
     years_to_plot = list(years_to_plot_with_names)
-    print("Plotting years f{years_to_plot}")
+    print(f"Plotting years {years_to_plot}")
 
     df = df.assign(year=lambda x: x["time"].dt.year).query("year in @years_to_plot")
     df["model|pattern"] = df["model"] + "|" + df["pattern"]
@@ -187,6 +187,7 @@ if __name__ == "__main__":
     g.map_dataframe(plot_models_and_mean_melted, x="carbon", y="lat", orient="y")
     g.set_axis_labels("", "")
     g.set_titles(col_template="{col_name}", row_template="")
+    g.add_legend(title="Scenario")
     for ax in g.axes[:, 0]:
         ax.set_ylabel("Latitude (°)")
 
