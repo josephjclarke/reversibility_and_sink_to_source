@@ -4,13 +4,12 @@ import tqdm
 
 # pyrefly: ignore[missing-import]
 import wiemip_registry as wr
-
 from constants import (
+    MODEL_ORDER,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
     REVERSIBILITY_SCENARIO_ORDER,
     REVERSIBILITY_SCENARIOS,
-    MODEL_ORDER
 )
 
 
@@ -144,7 +143,6 @@ if __name__ == "__main__":
 
     sns.set_context("paper", font_scale=2)
 
-
     g = sns.FacetGrid(
         df,
         col="pool",
@@ -160,3 +158,21 @@ if __name__ == "__main__":
     g.set_titles("{col_name}")
     g.add_legend(title="Scenario", frameon=False)
     g.savefig("figures/global_carbon_changes.pdf")
+
+    print("")
+    print("=" * 60)
+    print(
+        df.query("pool != 0")
+        .groupby(["model", "pattern", "scenario", "pool"], as_index=False)
+        .agg(max_carbon=("carbon", "max"), final_carbon=("carbon", "last"))
+        .groupby(["scenario", "pool"], as_index=False)
+        .agg(
+            mean_max_carbon=("max_carbon", "mean"),
+            min_max_carbon=("max_carbon", "min"),
+            max_max_carbon=("max_carbon", "max"),
+            mean_final_carbon=("final_carbon", "mean"),
+            min_final_carbon=("final_carbon", "min"),
+            max_final_carbon=("final_carbon", "max"),
+        )
+    )
+    print("=" * 60)
