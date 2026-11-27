@@ -166,6 +166,30 @@ if __name__ == "__main__":
         "model"
     )["change_before_peak"].transform("mean")
 
+    results = []
+    for model, g in carbon.groupby("model"):
+        res = scipy.stats.linregress(
+            g["gain_mean_centered"],
+            g["loss_mean_centered"],
+        )
+    
+        results.append({
+            "model": model,
+            "gradient": res.slope,
+            "intercept": res.intercept,
+            "R²": res.rvalue**2,
+            "p-value": res.pvalue,
+            "n": len(g),
+        })
+
+    regression_df = pd.DataFrame(results)
+
+    print("")
+    print("="*60)
+    print("Fits for individual models")
+    print(regression_df.to_string(index=False, float_format="{:.3f}".format))
+    print("="*60)
+    
     plot_df = carbon.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
@@ -173,10 +197,16 @@ if __name__ == "__main__":
     y = plot_df["loss_mean_centered"]
     res = scipy.stats.linregress(x, y)
     sign = "+" if res.intercept >= 0 else "-"
+
+    print("")
+    print("="*60)
+    print("Fit for all models")
     print(
         f"y = {res.slope:.3f}x {sign} {abs(res.intercept):.3f}  "
         f"(R² = {res.rvalue**2:.3f}, p = {res.pvalue:.3g})"
     )
+    print("="*60)
+    
     
     g = sns.relplot(
         plot_df,
