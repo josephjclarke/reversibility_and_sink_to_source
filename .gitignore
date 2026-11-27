@@ -4,3 +4,4 @@
 .vscode
 pyproject.toml
 uv.lock
+.python-version
