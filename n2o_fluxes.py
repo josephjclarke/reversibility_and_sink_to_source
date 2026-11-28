@@ -4,6 +4,7 @@ import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 import xarray as xr
 
+from compute_concentrations import PgN_to_MtN2O
 from constants import (
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,
@@ -107,6 +108,15 @@ if __name__ == "__main__":
             LAND_SINK_MEAN_PERIOD, min_periods=LAND_SINK_MEAN_PERIOD, center=True
         ).mean()
     )
+
+    with pd.option_context("display.max_rows", None, "display.max_columns", None):
+        print("Initial fn2o:")
+        print(
+            df.query("scenario != 'hist'")
+            .groupby(["model", "scenario", "pattern"])["rolling_fN2O"]
+            .first()
+            * PgN_to_MtN2O
+        )
 
     plot_df = df.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)

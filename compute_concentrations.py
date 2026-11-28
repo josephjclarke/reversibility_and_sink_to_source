@@ -268,3 +268,27 @@ if __name__ == "__main__":
         sns.move_legend(ax3, "center left", bbox_to_anchor=(1, 0.5), frameon=False)
         sns.despine(fig=fig)
         fig.savefig(f"figures/{gas}_conc_forcing_flux.pdf", bbox_inches="tight")
+
+        conc_col = f"d{gas}"
+
+        max_conc = (
+            conc_and_forcing.groupby(["Model", "Scenario"])[conc_col]
+            .max()
+            .unstack("Scenario")
+        )
+
+        print(f"\n{gas}: Maximum concentration contribution (ppb)")
+        print(max_conc.to_string())
+
+        final_year = conc_and_forcing["year"].max()
+
+        final_conc = (
+            conc_and_forcing.query("year == @final_year")
+            .groupby(["Model", "Scenario"])[conc_col]
+            .mean()
+            .unstack("Scenario")
+        )
+        final_conc["HL - L"] = final_conc["HL"] - final_conc["L"]
+
+        print(f"\n{gas}: Final concentration difference (HL - L), {final_year}")
+        print(final_conc[["HL", "L", "HL - L"]].to_string())

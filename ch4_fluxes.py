@@ -4,6 +4,7 @@ import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 import xarray as xr
 
+from compute_concentrations import PgCH4_to_MtCH4
 from constants import (
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,
@@ -108,6 +109,14 @@ if __name__ == "__main__":
             LAND_SINK_MEAN_PERIOD, min_periods=LAND_SINK_MEAN_PERIOD, center=True
         ).mean()
     )
+    with pd.option_context("display.max_rows", None, "display.max_columns", None):
+        print("Initial fch4:")
+        print(
+            df.query("scenario != 'hist'")
+            .groupby(["model", "scenario", "pattern"])["rolling_fch4"]
+            .first()
+            * PgCH4_to_MtCH4
+        )
 
     plot_df = df.rename(columns={"model": "Model", "scenario": "Scenario"})
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
