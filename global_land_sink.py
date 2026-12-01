@@ -49,6 +49,9 @@ def load_nbp() -> pd.DataFrame:
         except (NotImplementedError, ValueError, FileNotFoundError):
             tqdm.tqdm.write("    Failure :(")
             continue
+        except wr.core.ProvisionalDataError:
+            tqdm.tqdm.write("    This data is provisional - ignoring")
+            continue
         nbp.append(data)
     return pd.concat(nbp).reset_index()
 

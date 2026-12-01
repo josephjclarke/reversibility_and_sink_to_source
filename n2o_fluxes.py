@@ -11,6 +11,7 @@ from constants import (
     OVERSHOOT_SCENARIOS,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
+    MODEL_ORDER
 )
 
 N2O_FLUX_COMPONENTS = ["fN2O", "fN2OFire"]
@@ -78,6 +79,9 @@ def load_N2O() -> pd.DataFrame:
     for model in tqdm.tqdm(wr.models, desc="Loading Global N2O Flux"):
         if model == "DVM_DOS_TEM":
             tqdm.tqdm.write(f"Skipping {model} as it is not global")
+            continue
+        if model not in MODEL_ORDER:
+            tqdm.tqdm.write(f"    Skipping {model}")
             continue
         try:
             tqdm.tqdm.write(f"Loading {model}...")
