@@ -140,21 +140,22 @@ if __name__ == "__main__":
 
     df.scenario = df.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
-    sns.set_context("paper", font_scale=2)
+    sns.set_context("paper")
 
     g = sns.FacetGrid(
         df,
-        col="pool",
+        row="pool",
         hue="scenario",
         hue_order=REVERSIBILITY_SCENARIO_ORDER,
-        col_order=["Land Carbon", "Vegetation Carbon", "Soil Carbon"],
+        row_order=["Land Carbon", "Vegetation Carbon", "Soil Carbon"],
         palette="deep",
-        height=6,
-        aspect=1.2,
+        height=3.5,
+        aspect=2.0,
+        sharey=False
     )
     g.map_dataframe(plot_modelpattern_and_take_mean, x="time", y="carbon")
     g.set_axis_labels("Year", "Carbon Anomaly (PgC)")
-    g.set_titles("{col_name}")
+    g.set_titles("{row_name}")
     g.add_legend(title="Scenario", frameon=False)
     g.savefig("figures/global_carbon_changes.pdf")
 
