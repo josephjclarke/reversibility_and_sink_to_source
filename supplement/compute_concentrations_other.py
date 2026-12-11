@@ -112,7 +112,7 @@ def run_fair(
 
 
 def compute_concentrations_with_and_without(gas: str, df: pd.DataFrame) -> pd.DataFrame:
-    scenarios = ["VL", "L", "ML", "HL"]
+    scenarios = list(df.scenario.unique())
     anthro_emissions = load_emissions(gas)
     temps = load_temps()
 
@@ -178,6 +178,8 @@ def load_flux(gas):
     df.scenario = df.scenario.str.upper()
     df = df.rename(columns={flux_names[gas]: "flux"})
     df["flux"] *= conversion_factors[gas]
+    df = df.groupby("model").filter(lambda g: g["year"].min() < 2024)
+    df = df.groupby(["scenario","model"]).filter(lambda g: g["year"].max() >= 2300)
     return df
 
 
@@ -205,13 +207,12 @@ if __name__ == "__main__":
 
         fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(20, 8))
 
+        hue_order = list(conc_and_forcing.Model.unique())
         palette = {
             m: c
             for m, c in zip(
-                MODEL_ORDER, sns.color_palette("deep", n_colors=len(MODEL_ORDER))
-            )
-            if m in conc_and_forcing["Model"].unique()
-        }
+                hue_order, sns.color_palette("deep", n_colors=len(conc_and_forcing.Model.unique()))
+            )        }
         shared = {
             "hue": "Model",
             "style": "Scenario",
@@ -238,7 +239,7 @@ if __name__ == "__main__":
             alpha=0.12,
             legend=False,
             ax=ax1,
-            hue_order=MODEL_ORDER,
+            hue_order=hue_order,
         )
         ax1.set(
             xlabel="Temperature Anomaly (°C)",

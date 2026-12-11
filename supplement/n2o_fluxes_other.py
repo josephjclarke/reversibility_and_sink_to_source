@@ -80,7 +80,7 @@ def load_N2O() -> pd.DataFrame:
         if model == "DVM_DOS_TEM":
             tqdm.tqdm.write(f"Skipping {model} as it is not global")
             continue
-        if model not in MODEL_ORDER:
+        if model in MODEL_ORDER:
             tqdm.tqdm.write(f"    Skipping {model}")
             continue
         try:
