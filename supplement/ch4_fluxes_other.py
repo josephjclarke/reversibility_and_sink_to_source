@@ -3,8 +3,8 @@ import seaborn as sns
 import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 import xarray as xr
-from compute_concentrations import PgCH4_to_MtCH4
 
+from compute_concentrations import PgCH4_to_MtCH4
 from constants import (
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,

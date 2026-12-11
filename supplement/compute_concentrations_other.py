@@ -6,7 +6,6 @@ import xarray as xr
 
 from constants import (
     LAND_SINK_MEAN_PERIOD,
-    MODEL_ORDER,
     OVERSHOOT_SCENARIO_ORDER,
 )
 
@@ -179,7 +178,7 @@ def load_flux(gas):
     df = df.rename(columns={flux_names[gas]: "flux"})
     df["flux"] *= conversion_factors[gas]
     df = df.groupby("model").filter(lambda g: g["year"].min() < 2024)
-    df = df.groupby(["scenario","model"]).filter(lambda g: g["year"].max() >= 2300)
+    df = df.groupby(["scenario", "model"]).filter(lambda g: g["year"].max() >= 2300)
     return df
 
 
@@ -211,8 +210,12 @@ if __name__ == "__main__":
         palette = {
             m: c
             for m, c in zip(
-                hue_order, sns.color_palette("deep", n_colors=len(conc_and_forcing.Model.unique()))
-            )        }
+                hue_order,
+                sns.color_palette(
+                    "deep", n_colors=len(conc_and_forcing.Model.unique())
+                ),
+            )
+        }
         shared = {
             "hue": "Model",
             "style": "Scenario",
