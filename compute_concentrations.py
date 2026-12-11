@@ -66,7 +66,7 @@ def run_fair(
         ).flux
         fair.interface.fill(
             f.emissions,
-            emissions.to_numpy(),  # no unit conversion needed
+            emissions.to_numpy(),
             scenario=scenario,
             config="central",
             specie=gas,
@@ -218,8 +218,6 @@ if __name__ == "__main__":
             "style_order": OVERSHOOT_SCENARIO_ORDER[::-1],
             "palette": palette,
             "errorbar": None,
-            # "hue_order": MODEL_ORDER,
-            # "legend" : "auto"
         }
         sns.lineplot(
             data=flux,

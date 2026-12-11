@@ -8,10 +8,10 @@ from compute_concentrations import PgN_to_MtN2O
 from constants import (
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,
+    MODEL_ORDER,
     OVERSHOOT_SCENARIOS,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
-    MODEL_ORDER
 )
 
 N2O_FLUX_COMPONENTS = ["fN2O", "fN2OFire"]
