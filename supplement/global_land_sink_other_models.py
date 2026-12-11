@@ -2,7 +2,6 @@ import pandas as pd
 import seaborn as sns
 import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
-from matplotlib.lines import Line2D
 
 from constants import (
     LAND_SINK_MEAN_PERIOD,
@@ -40,7 +39,8 @@ def load_nbp_from_model(model: str) -> pd.DataFrame:
         raise ValueError
     else:
         return pd.concat(df)
-    
+
+
 def load_nbp() -> pd.DataFrame:
     nbp = []
     for model in tqdm.tqdm(wr.models, desc="NBP"):
@@ -74,7 +74,6 @@ if __name__ == "__main__":
     nbp = load_nbp()
     nbp["land_sink"] = compute_land_sink(nbp.groupby(["model", "scenario", "pattern"]))
 
-
     print(
         nbp.groupby(["scenario", "model", "pattern"])["land_sink"]
         .agg(
@@ -101,7 +100,7 @@ if __name__ == "__main__":
         col_order=OVERSHOOT_SCENARIO_ORDER,
         kind="line",
         errorbar=("pi", 100),
-        col_wrap=2
+        col_wrap=2,
     )
 
     g.refline(y=0.0)

@@ -26,7 +26,7 @@ SRCNAME_CH4_flux_conc_forcing := CH4_conc_forcing_flux
 SRCNAME_N2O_flux_conc_forcing := N2O_conc_forcing_flux
 
 .PHONY: all
-all: $(TARGETS) supplementary_figures/land_sink_other_models.pdf
+all: $(TARGETS)
 
 $(FIGDIR)/co2_and_temperature.pdf:   additional_data/forcing/WIEMIP_CO2_V1.nc additional_data/forcing/WIEMIP_GMT_sampled_V0.nc
 $(FIGDIR)/CH4_flux_conc_forcing.pdf: non_co2_data/fCH4.csv additional_data/forcing/emissions_1750-2500_WIEMIP_v1.6.0.csv additional_data/configs_ensemble.csv
@@ -37,13 +37,6 @@ non_co2_data/fCH4.csv: ch4_fluxes.py $(COMMON_DEPS)
 
 non_co2_data/fN2O.csv: n2o_fluxes.py $(COMMON_DEPS)
 	python $<
-
-
-supplementary_figures/land_sink_other_models.pdf: global_land_sink_other_models.py $(COMMON_DEPS)
-	python $<
-	mkdir -p supplementary_figures
-	cp figures/global_land_sink_vs_time_other_models.pdf supplementary_figures/land_sink_other_models.pdf
-
 
 .SECONDEXPANSION:
 
