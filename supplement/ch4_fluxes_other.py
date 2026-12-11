@@ -3,8 +3,8 @@ import seaborn as sns
 import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 import xarray as xr
+from compute_concentrations_other import PgCH4_to_MtCH4
 
-from compute_concentrations import PgCH4_to_MtCH4
 from constants import (
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,
@@ -59,7 +59,7 @@ def load_ch4_model(model: str) -> pd.DataFrame:
             if da.exists()
         }
         if not fch4_components:
-            raise ValueError
+            continue
         tqdm.tqdm.write(
             f"        fch4 consists of {list(fch4_components)} for {scenario}, {pattern}"
         )
