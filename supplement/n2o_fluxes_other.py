@@ -59,7 +59,7 @@ def load_N2O_model(model: str) -> pd.DataFrame:
             if da.exists()
         }
         if not fn2o_components:
-            raise ValueError
+            continue
         tqdm.tqdm.write(
             f"        fn2o consists of {list(fn2o_components)} for {scenario}, {pattern}"
         )
