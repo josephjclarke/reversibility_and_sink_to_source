@@ -8,10 +8,10 @@ from compute_concentrations import PgCH4_to_MtCH4
 from constants import (
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,
+    MODEL_ORDER,
     OVERSHOOT_SCENARIOS,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
-    MODEL_ORDER
 )
 
 METHANE_FLUX_COMPONENTS = ["wetCH4", "fch4soil", "fCH4Fire"]
@@ -81,7 +81,9 @@ def load_ch4() -> pd.DataFrame:
             tqdm.tqdm.write(f"Skipping {model} as it is not global")
             continue
         if model == "VISIT_UT":
-            tqdm.tqdm.write(f"Skipping {model} as it has an inconsistent historical simulation")
+            tqdm.tqdm.write(
+                f"Skipping {model} as it has an inconsistent historical simulation"
+            )
             continue
         if model not in MODEL_ORDER:
             tqdm.tqdm.write(f"    Skipping {model}")
