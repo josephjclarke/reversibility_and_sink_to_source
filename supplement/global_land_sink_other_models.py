@@ -107,4 +107,4 @@ if __name__ == "__main__":
     g.set_titles("{col_name}")
     g.set_axis_labels("Year", "Land Sink (PgC yr$^{-1}$)")
 
-    g.savefig("figures/global_land_sink_vs_time_other_models.pdf")
+    g.savefig("supplement/figures/global_land_sink_vs_time_other_models.pdf")

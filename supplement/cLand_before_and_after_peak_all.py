@@ -48,7 +48,7 @@ def load_global_carbon() -> pd.DataFrame:
             data = load_land_carbon_model(model)
             df.append(data)
             tqdm.tqdm.write("    Success :)")
-        except ValueError:
+        except (ValueError, wr.core.ProvisionalDataError):
             tqdm.tqdm.write("    Failure :(")
             continue
     return pd.concat(df).reset_index()
@@ -204,4 +204,4 @@ if __name__ == "__main__":
         "Pre-peak carbon gain anomaly (PgC)",
         "Post-peak carbon loss anomaly (PgC)",
     )
-    g.savefig("figures/gained_lost_carbon_relative_to_mean.pdf")
+    g.savefig("supplement/figures/gained_lost_carbon_relative_to_mean.pdf")
