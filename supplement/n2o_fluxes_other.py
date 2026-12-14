@@ -34,8 +34,8 @@ def load_N2O_model(model: str) -> pd.DataFrame:
         timestring = (
             "time >= 2024 and time <= 2301" if scenario != "hist" else "time < 2024"
         )
-        if model == "LPX_Bern" and scenario == "hist":
-            tqdm.tqdm.write("        LPX_bern has its historical scenario using ukesm!")
+        if model in ["BEPS", "CLM_FATES","CARDAMOM_JPL"] and scenario == "hist":
+            tqdm.tqdm.write(f"        Assuming {model} has its historical scenario as ukesm!")
             loading_pattern = "ukesm"
         else:
             loading_pattern = pattern
