@@ -114,7 +114,7 @@ if __name__ == "__main__":
         "Carbon gained between 2024 and peak year (PgC)",
         "Carbon Lost After the Peak Year (PgC)",
     )
-    g.savefig("figures/gained_lost_carbon.pdf")
+    g.savefig("supplement/figures/gained_lost_carbon.pdf")
 
     ###
     baseline = (
