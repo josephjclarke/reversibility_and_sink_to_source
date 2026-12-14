@@ -290,3 +290,30 @@ if __name__ == "__main__":
 
         print(f"\n{gas}: Final concentration difference (HL - L), {final_year}")
         print(final_conc[["HL", "L", "HL - L"]].to_string())
+
+
+    dfmapping = {"CH4": ch4, "N2O": n2o}
+    for gas in ["CH4", "N2O"]:
+        flux = load_flux(gas).merge(load_temps())
+        g = sns.relplot(flux, x="tas",y="flux", hue="pattern", col="model")
+        g.savefig(f"figures/{gas}_flux_tas.pdf")
+        
+        g = sns.relplot(flux, x="year",y="flux", hue="pattern", col="scenario", row="model")
+        g.savefig(f"figures/{gas}_flux_time.pdf")
+
+        g = sns.relplot(
+        dfmapping[gas].melt(
+            id_vars=["year", "scenario", "model"],
+            value_vars=[f"{gas}_anthro", f"{gas}_pluswie"],
+            var_name="variable",
+            value_name=gas,
+        ),
+            x="year",
+            y=gas,
+            hue="variable",
+            col="scenario",
+            row="model",
+            errorbar=None,
+            kind="line",
+        )
+        g.savefig(f"figures/{gas}_concs.pdf")
