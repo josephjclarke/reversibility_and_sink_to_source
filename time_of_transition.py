@@ -67,7 +67,7 @@ if __name__ == "__main__":
         height=6,
         aspect=2,
     )
-    g.set_axis_labels("Scenario", "Years from peak to sink to sink-source transition")
+    g.set_axis_labels("Scenario", "Years from peak to sink-to-source transition")
     g.savefig("figures/sink_to_source_time.pdf")
 
     g = sns.catplot(
@@ -96,7 +96,7 @@ if __name__ == "__main__":
     g._legend.remove()
     g.add_legend(legend_data=legend_data, title="Model")
 
-    g.set_axis_labels("Years from peak to sink to sink-source transition", "Scenario")
+    g.set_axis_labels("Years from peak to sink-to-source transition", "Scenario")
     g.savefig("figures/sink_to_source_time_points.pdf")
 
     g = sns.displot(
@@ -110,6 +110,6 @@ if __name__ == "__main__":
         stat="proportion",
     )
     g.set_axis_labels(
-        "Years from peak to sink to sink-source transition", "Proportion of Simulations"
+        "Years from peak to sink-to-source transition", "Proportion of Simulations"
     )
     g.savefig("figures/sink_to_source_ecdf.pdf")
