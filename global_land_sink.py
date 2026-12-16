@@ -2,8 +2,6 @@ import pandas as pd
 import seaborn as sns
 import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
-from matplotlib.lines import Line2D
-
 from constants import (
     LAND_SINK_MEAN_PERIOD,
     MODEL_ORDER,
@@ -12,9 +10,10 @@ from constants import (
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
 )
+from matplotlib.lines import Line2D
 
 
-def load_nbp_from_model(model: str) -> pd.DataFrame:
+def load_nbp_from_model(model: str, include_hist: bool = False) -> pd.DataFrame:
     df = []
     for scenario in OVERSHOOT_SCENARIOS:
         for pattern in PATTERNS:
@@ -32,11 +31,27 @@ def load_nbp_from_model(model: str) -> pd.DataFrame:
                 .query("time >= 2024 and time <= 2300")
                 .assign(model=model, scenario=scenario, pattern=pattern)
             )
+            if include_hist:
+                hist_pattern = "stable" if model != "LPX_Bern" else "ukesm"
+                hist = (
+                    wr.retrieve_overshoot_variable(
+                        model=model,
+                        forcing=hist_pattern,
+                        simulation="hist",
+                        variable="nbp",
+                    )
+                    .latitudinal_sum()
+                    .to_frame()
+                    .resample("YE")
+                    .mean()
+                    .assign(model=model, scenario=scenario, pattern=pattern)
+                )
+                df.append(hist)
             df.append(data)
     return pd.concat(df)
 
 
-def load_nbp() -> pd.DataFrame:
+def load_nbp(include_hist: bool = False) -> pd.DataFrame:
     nbp = []
     for model in tqdm.tqdm(wr.models, desc="NBP"):
         tqdm.tqdm.write(f"Loading model: {model}")
@@ -44,7 +59,7 @@ def load_nbp() -> pd.DataFrame:
             tqdm.tqdm.write(f"    Skipping {model} as it is not global")
             continue
         try:
-            data = load_nbp_from_model(model)
+            data = load_nbp_from_model(model, include_hist)
             tqdm.tqdm.write("    Success :)")
         except (NotImplementedError, ValueError, FileNotFoundError):
             tqdm.tqdm.write("    Failure :(")
@@ -65,8 +80,9 @@ def compute_land_sink(df: pd.DataFrame) -> pd.DataFrame:
 
 
 if __name__ == "__main__":
-    nbp = load_nbp()
+    nbp = load_nbp(include_hist=True)
     nbp["land_sink"] = compute_land_sink(nbp.groupby(["model", "scenario", "pattern"]))
+    nbp = nbp.query("time >= 2024")
 
     assert set(MODEL_ORDER) == set(nbp.model), (
         "set(MODEL_ORDER) should be the same as set(nbp.model)."
@@ -100,7 +116,7 @@ if __name__ == "__main__":
         col_order=OVERSHOOT_SCENARIO_ORDER,
         kind="line",
         errorbar=("pi", 100),
-        col_wrap=2
+        col_wrap=2,
     )
     g.map_dataframe(
         sns.lineplot,

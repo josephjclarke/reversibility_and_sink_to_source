@@ -168,9 +168,11 @@ if __name__ == "__main__":
         .groupby(["scenario", "pool"], as_index=False)
         .agg(
             mean_max_carbon=("max_carbon", "mean"),
+            std_mean_max_carbon=("max_carbon", "std"),
             min_max_carbon=("max_carbon", "min"),
             max_max_carbon=("max_carbon", "max"),
             mean_final_carbon=("final_carbon", "mean"),
+            std_mean_final_carbon=("final_carbon", "std"),
             min_final_carbon=("final_carbon", "min"),
             max_final_carbon=("final_carbon", "max"),
         )
