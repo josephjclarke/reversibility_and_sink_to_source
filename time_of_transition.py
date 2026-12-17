@@ -3,6 +3,7 @@ import seaborn as sns
 from matplotlib.lines import Line2D
 
 from constants import (
+    FONT_SCALE,
     MODEL_ORDER,
     OVERSHOOT_SCENARIO_ORDER,
     PRETTY_PRINTED_SCENARIO_NAMES,
@@ -48,7 +49,7 @@ if __name__ == "__main__":
     )
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
-    sns.set_context("paper", font_scale=1.5)
+    sns.set_context("paper", font_scale=FONT_SCALE)
 
     palette = dict(
         zip(MODEL_ORDER, sns.color_palette("deep", n_colors=len(MODEL_ORDER)))

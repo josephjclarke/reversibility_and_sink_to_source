@@ -4,6 +4,7 @@ import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 
 from constants import (
+    FONT_SCALE,
     MODEL_ORDER,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
@@ -140,7 +141,7 @@ if __name__ == "__main__":
 
     df.scenario = df.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
-    sns.set_context("paper", font_scale=1.5)
+    sns.set_context("paper", font_scale=FONT_SCALE)
 
     g = sns.FacetGrid(
         df,

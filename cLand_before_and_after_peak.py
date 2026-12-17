@@ -5,6 +5,7 @@ import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 
 from constants import (
+    FONT_SCALE,
     MODEL_ORDER,
     OVERSHOOT_SCENARIO_ORDER,
     OVERSHOOT_SCENARIOS,
@@ -102,7 +103,7 @@ if __name__ == "__main__":
         .reset_index()
     )
 
-    sns.set_context("paper", font_scale=1.5)
+    sns.set_context("paper", font_scale=FONT_SCALE)
 
     g = sns.lmplot(
         data=carbon.rename(columns={"model": "Model"}),

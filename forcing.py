@@ -2,7 +2,7 @@ import pandas as pd
 import seaborn as sns
 import xarray as xr
 
-from constants import FORCING_DIR
+from constants import FONT_SCALE, FORCING_DIR
 
 SCENARIOS_TO_PLOT = ["Historical", "VL", "L", "ML", "HL", "HL-CTAP"]
 
@@ -48,7 +48,7 @@ titles = {
     "co2": r"CO$_2$ (ppmv)",
 }
 
-sns.set_context("paper", font_scale=1.5)
+sns.set_context("paper", font_scale=FONT_SCALE)
 
 g = sns.relplot(
     df.query("scenario in @SCENARIOS_TO_PLOT").replace(titles),
