@@ -6,6 +6,7 @@ import xarray as xr
 
 from compute_concentrations import PgCH4_to_MtCH4
 from constants import (
+    FONT_SCALE,
     FORCING_DIR,
     LAND_SINK_MEAN_PERIOD,
     MODEL_ORDER,
@@ -131,7 +132,7 @@ if __name__ == "__main__":
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
     plot_df[["fch4", "rolling_fch4"]] *= 1000.0  # Pg/yr -> Tg/yr
 
-    sns.set_context("paper", font_scale=1.5)
+    sns.set_context("paper", font_scale=FONT_SCALE)
 
     g = sns.relplot(
         plot_df,

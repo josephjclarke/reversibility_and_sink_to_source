@@ -5,6 +5,7 @@ import seaborn as sns
 import xarray as xr
 
 from constants import (
+    FONT_SCALE,
     LAND_SINK_MEAN_PERIOD,
     MODEL_ORDER,
     OVERSHOOT_SCENARIO_ORDER,
@@ -185,7 +186,7 @@ if __name__ == "__main__":
     ch4 = compute_concs("CH4")
     n2o = compute_concs("N2O")
 
-    sns.set_context("paper", font_scale=1.5)
+    sns.set_context("paper", font_scale=FONT_SCALE)
     dfmapping = {"CH4": ch4.query("year >= 2024"), "N2O": n2o.query("year >= 2024")}
     for gas in ["CH4", "N2O"]:
         flux = load_flux(gas).merge(load_temps()).query("year >= 2024")

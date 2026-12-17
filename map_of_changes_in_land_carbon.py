@@ -6,7 +6,13 @@ import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 import xarray as xr
 
-from constants import MODEL_ORDER, PATTERNS, REVERSIBILITY_SCENARIOS, year_of_peak
+from constants import (
+    FONT_SCALE,
+    MODEL_ORDER,
+    PATTERNS,
+    REVERSIBILITY_SCENARIOS,
+    year_of_peak,
+)
 
 year_labels = {
     year_of_peak("hl"): "HL Peak Year",
@@ -81,7 +87,9 @@ if __name__ == "__main__":
     vmax = float(np.abs(plot_da).quantile(0.95))
     vmin = -vmax
 
-    sns.set_context("paper", font_scale=1.5)  # even though we don't use seaborn here...
+    sns.set_context(
+        "paper", font_scale=FONT_SCALE
+    )  # even though we don't use seaborn here...
 
     fig, axs = plt.subplots(
         nrows=3,

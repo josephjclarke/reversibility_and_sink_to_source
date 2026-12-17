@@ -5,6 +5,7 @@ import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
 
 from constants import (
+    FONT_SCALE,
     MODEL_ORDER,
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
@@ -169,7 +170,7 @@ if __name__ == "__main__":
     )
     melted["scenario"] = melted["scenario"].map(PRETTY_PRINTED_SCENARIO_NAMES)
 
-    sns.set_context("paper", font_scale=1.5)
+    sns.set_context("paper", font_scale=FONT_SCALE)
 
     g = sns.FacetGrid(
         melted,
@@ -182,6 +183,7 @@ if __name__ == "__main__":
         height=4,
         aspect=1.2,
         palette="deep",
+        sharex="row",
     )
 
     g.map_dataframe(plot_models_and_mean_melted, x="carbon", y="lat", orient="y")

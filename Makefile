@@ -34,10 +34,7 @@ FIGURE_SOURCE_TARGETS := \
 	figures/N2O_conc_forcing_flux.pdf \
 	figures/gained_lost_carbon.pdf
 
-REGISTRY_PATH := /opt/tljh/user/lib/python3.12/site-packages/wiemip_registry
-REGISTRY_FILES := $(shell find $(REGISTRY_PATH) -type f -name '*.py' 2>/dev/null)
-
-COMMON_DEPS := constants.py $(REGISTRY_FILES)
+COMMON_DEPS := constants.py
 
 SCRIPT_co2_and_temperature_forcing         := forcing.py
 SCRIPT_global_land_sink_vs_time            := global_land_sink.py
