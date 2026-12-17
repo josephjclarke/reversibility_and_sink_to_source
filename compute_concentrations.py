@@ -203,8 +203,6 @@ if __name__ == "__main__":
             columns={"model": "Model", "scenario": "Scenario"}
         )
 
-        fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(20, 8))
-
         palette = {
             m: c
             for m, c in zip(
@@ -217,55 +215,80 @@ if __name__ == "__main__":
             "style": "Scenario",
             "style_order": OVERSHOOT_SCENARIO_ORDER[::-1],
             "palette": palette,
-            "errorbar": None,
         }
-        sns.lineplot(
-            data=flux,
-            x="tas",
-            y="rolling",
-            sort=False,
-            linewidth=2,
-            legend=False,
-            ax=ax1,
-            **shared,
-        )
-        sns.scatterplot(
-            data=flux,
-            x="tas",
-            y="flux",
-            hue="Model",
-            palette="deep",
-            alpha=0.12,
-            legend=False,
-            ax=ax1,
-            hue_order=MODEL_ORDER,
-        )
-        ax1.set(
-            xlabel="Temperature Anomaly (°C)",
-            ylabel=r" Flux of CH$_4$ (Mt CH$_4$ / yr)"
-            if gas == "CH4"
-            else r" Flux of N$_2$O (Mt N$_2$O / yr)",
-        )
+        for scenarios, output in [
+            (["L", "HL"], f"figures/{gas}_conc_forcing_flux.pdf"),
+            (["VL", "ML"], f"supplement/figures/{gas}_conc_forcing_flux.pdf"),
+        ]:
+            plot_conc_and_forcing = conc_and_forcing.query(
+                "Scenario in @scenarios"
+            )
+            fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(20, 8))
 
-        sns.lineplot(
-            data=conc_and_forcing, x="year", y=f"d{gas}", ax=ax2, legend=False, **shared
-        )
-        ax2.set(
-            xlabel="Year",
-            ylabel=r"Difference in CH$_4$ Concentration (ppb)"
-            if gas == "CH4"
-            else r"Difference in N$_2$O Concentration (ppb)",
-        )
+            sns.lineplot(
+                data=flux,
+                x="tas",
+                y="rolling",
+                sort=False,
+                linewidth=2,
+                legend=False,
+                errorbar=None,
+                ax=ax1,
+                **shared,
+            )
+            sns.scatterplot(
+                data=flux,
+                x="tas",
+                y="flux",
+                hue="Model",
+                palette="deep",
+                alpha=0.12,
+                legend=False,
+                ax=ax1,
+                hue_order=MODEL_ORDER,
+            )
+            ax1.set(
+                xlabel="Temperature Anomaly (°C)",
+                ylabel=r" Flux of CH$_4$ (Mt CH$_4$ / yr)"
+                if gas == "CH4"
+                else r" Flux of N$_2$O (Mt N$_2$O / yr)",
+            )
 
-        sns.lineplot(data=conc_and_forcing, x="year", y="dforcing", ax=ax3, **shared)
-        ax3.set(
-            xlabel="Year",
-            ylabel=r"Difference in Radiative Forcing (Wm$^{-2}$)",
-        )
+            sns.lineplot(
+                data=plot_conc_and_forcing,
+                x="year",
+                y=f"d{gas}",
+                ax=ax2,
+                legend=False,
+                errorbar=("pi", 100),
+                **shared,
+            )
+            ax2.set(
+                xlabel="Year",
+                ylabel=r"Difference in CH$_4$ Concentration (ppb)"
+                if gas == "CH4"
+                else r"Difference in N$_2$O Concentration (ppb)",
+            )
 
-        sns.move_legend(ax3, "center left", bbox_to_anchor=(1, 0.5), frameon=False)
-        sns.despine(fig=fig)
-        fig.savefig(f"figures/{gas}_conc_forcing_flux.pdf", bbox_inches="tight")
+            sns.lineplot(
+                data=plot_conc_and_forcing,
+                x="year",
+                y="dforcing",
+                errorbar=("pi", 100),
+                ax=ax3,
+                **shared,
+            )
+            ax3.set(
+                xlabel="Year",
+                ylabel=r"Difference in Radiative Forcing (Wm$^{-2}$)",
+            )
+
+            sns.move_legend(
+                ax3, "center left", bbox_to_anchor=(1, 0.5), frameon=False
+            )
+            sns.despine(fig=fig)
+            fig.savefig(output, bbox_inches="tight")
+            plt.close(fig)
 
         conc_col = f"d{gas}"
 
