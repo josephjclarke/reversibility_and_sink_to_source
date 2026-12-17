@@ -5,3 +5,4 @@
 pyproject.toml
 uv.lock
 .python-version
+non_co2_data/*.csv
