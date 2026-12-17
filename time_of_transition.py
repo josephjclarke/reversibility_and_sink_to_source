@@ -68,6 +68,14 @@ if __name__ == "__main__":
         height=6,
         aspect=2,
     )
+    wiemip_mean_bars = next(
+        container
+        for container in g.ax.containers
+        if container.get_label() == "WIEMIP mean"
+    )
+    for bar in wiemip_mean_bars:
+        bar.set_x(bar.get_x() + bar.get_width() * 0.2)
+
     g.set_axis_labels("Scenario", "Years from peak to sink-to-source transition")
     g.savefig("figures/sink_to_source_time.pdf")
 
