@@ -140,7 +140,7 @@ if __name__ == "__main__":
 
     df.scenario = df.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
-    sns.set_context("paper")
+    sns.set_context("paper", font_scale=1.5)
 
     g = sns.FacetGrid(
         df,
@@ -151,7 +151,7 @@ if __name__ == "__main__":
         palette="deep",
         height=3.5,
         aspect=2.0,
-        sharey=False
+        sharey=False,
     )
     g.map_dataframe(plot_modelpattern_and_take_mean, x="time", y="carbon")
     g.set_axis_labels("Year", "Carbon Anomaly (PgC)")

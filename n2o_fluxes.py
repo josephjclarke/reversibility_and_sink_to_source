@@ -126,7 +126,7 @@ if __name__ == "__main__":
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
     plot_df[["fN2O", "rolling_fN2O"]] *= 1000.0  # Pg/yr -> Tg/yr
 
-    sns.set_context("paper")
+    sns.set_context("paper", font_scale=1.5)
 
     g = sns.relplot(
         plot_df,

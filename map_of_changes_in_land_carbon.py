@@ -81,7 +81,7 @@ if __name__ == "__main__":
     vmax = float(np.abs(plot_da).quantile(0.95))
     vmin = -vmax
 
-    sns.set_context("paper")  # even though we don't use seaborn here...
+    sns.set_context("paper", font_scale=1.5)  # even though we don't use seaborn here...
 
     fig, axs = plt.subplots(
         nrows=3,

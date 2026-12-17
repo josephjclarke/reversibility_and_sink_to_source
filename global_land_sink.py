@@ -2,6 +2,8 @@ import pandas as pd
 import seaborn as sns
 import tqdm
 import wiemip_registry as wr  # pyright: ignore[reportMissingImports]
+from matplotlib.lines import Line2D
+
 from constants import (
     LAND_SINK_MEAN_PERIOD,
     MODEL_ORDER,
@@ -10,7 +12,6 @@ from constants import (
     PATTERNS,
     PRETTY_PRINTED_SCENARIO_NAMES,
 )
-from matplotlib.lines import Line2D
 
 
 def load_nbp_from_model(model: str, include_hist: bool = False) -> pd.DataFrame:
@@ -103,7 +104,7 @@ if __name__ == "__main__":
 
     nbp.scenario = nbp.scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
-    sns.set_context("paper")
+    sns.set_context("paper", font_scale=1.5)
 
     g = sns.relplot(
         nbp,

@@ -48,7 +48,7 @@ if __name__ == "__main__":
     )
     plot_df.Scenario = plot_df.Scenario.map(PRETTY_PRINTED_SCENARIO_NAMES)
 
-    sns.set_context("paper")
+    sns.set_context("paper", font_scale=1.5)
 
     palette = dict(
         zip(MODEL_ORDER, sns.color_palette("deep", n_colors=len(MODEL_ORDER)))

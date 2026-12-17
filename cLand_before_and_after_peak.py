@@ -102,7 +102,7 @@ if __name__ == "__main__":
         .reset_index()
     )
 
-    sns.set_context("paper")
+    sns.set_context("paper", font_scale=1.5)
 
     g = sns.lmplot(
         data=carbon.rename(columns={"model": "Model"}),

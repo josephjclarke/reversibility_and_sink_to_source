@@ -48,7 +48,7 @@ titles = {
     "co2": r"CO$_2$ (ppmv)",
 }
 
-sns.set_context("paper")
+sns.set_context("paper", font_scale=1.5)
 
 g = sns.relplot(
     df.query("scenario in @SCENARIOS_TO_PLOT").replace(titles),
@@ -68,4 +68,10 @@ g.set_axis_labels(x_var="Year", y_var="").set_titles("{col_name}").legend.set_ti
 g.savefig("figures/co2_and_temperature_forcing.pdf")
 
 print("Forcing peak data:")
-print(df.query("variable == 'tas_anomaly' and year <= 2300").loc[lambda x: x.groupby("scenario")["value"].idxmax()][["scenario", "year", "value"]].sort_values("scenario"))
+print(
+    df.query("variable == 'tas_anomaly' and year <= 2300")
+    .loc[lambda x: x.groupby("scenario")["value"].idxmax()][
+        ["scenario", "year", "value"]
+    ]
+    .sort_values("scenario")
+)
