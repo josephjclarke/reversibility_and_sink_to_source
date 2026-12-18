@@ -130,7 +130,7 @@ def regrid_melted(data):
 
 
 def plot_models_and_mean_melted(data, **kwargs):
-    sns.lineplot(data=data, units="model|pattern", estimator=None, alpha=0.1, **kwargs)
+    sns.lineplot(data=data, units="model|pattern", estimator=None, alpha=0.125, **kwargs)
     sns.lineplot(
         data=regrid_melted(data),
         estimator="mean",
