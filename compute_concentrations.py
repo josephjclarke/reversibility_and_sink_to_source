@@ -14,7 +14,7 @@ from constants import (
 
 SPECIES, PROPERTIES = fair.io.read_properties()
 PgCH4_to_MtCH4 = 1000.0
-PgN_to_MtN2O = 1000.0 * wr.const.N2O_per_N
+PgN_to_MtN2O = 1000.0 * wr.const.N2O_PER_N
 
 
 def load_emissions(gas: str) -> pd.DataFrame:
