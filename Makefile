@@ -4,7 +4,8 @@ FIGURES  := co2_and_temperature_forcing global_land_sink_vs_time \
             gained_lost_carbon_relative_to_mean sink_to_source_time \
             global_carbon_changes carbon_vs_latitude \
             hl_minus_l_map_cLand_absolute CH4_flux_conc_forcing \
-            N2O_flux_conc_forcing
+            N2O_flux_conc_forcing \
+            schematic
 TARGETS  := $(FIGURES:%=$(FIGDIR)/%.pdf)
 
 SUPPLEMENT_TARGETS := \
@@ -32,7 +33,8 @@ FIGURE_SOURCE_TARGETS := \
 	figures/hl_minus_l_map_cLand_absolute.pdf \
 	figures/CH4_conc_forcing_flux.pdf \
 	figures/N2O_conc_forcing_flux.pdf \
-	figures/gained_lost_carbon.pdf
+	figures/gained_lost_carbon.pdf \
+    figures/schematic.pdf
 
 COMMON_DEPS := constants.py
 
@@ -43,6 +45,7 @@ SCRIPT_sink_to_source_time                 := time_of_transition.py
 SCRIPT_global_carbon_changes               := global_land_carbon_pools.py
 SCRIPT_carbon_vs_latitude                  := carbon_latitude.py
 SCRIPT_hl_minus_l_map_cLand_absolute       := map_of_changes_in_land_carbon.py
+SCRIPT_schematic                           := schematic.py
 
 .PHONY: all
 all: $(TARGETS) $(SUPPLEMENT_TARGETS)

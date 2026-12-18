@@ -4,7 +4,7 @@ from pathlib import Path
 import xarray as xr
 
 FORCING_DIR = Path("additional_data/forcing")
-FONT_SCALE = 1.25
+FONT_SCALE = 1.4
 
 
 OVERSHOOT_SCENARIOS = ["vl", "l", "ml", "hl"]
