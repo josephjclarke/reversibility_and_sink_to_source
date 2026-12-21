@@ -11,6 +11,8 @@ TARGETS  := $(FIGURES:%=$(FIGDIR)/%.pdf)
 SUPPLEMENT_TARGETS := \
 	supplement/figures/CH4_conc_forcing_flux.pdf \
 	supplement/figures/N2O_conc_forcing_flux.pdf \
+	supplement/figures/CH4_conc_forcing_flux_ml_vl.pdf \
+	supplement/figures/N2O_conc_forcing_flux_ml_vl.pdf \
 	supplement/figures/ch4_flux_vs_T.pdf \
 	supplement/figures/rolling_ch4_flux_vs_T_errorbar.pdf \
 	supplement/figures/rolling_ch4_flux_vs_time.pdf \
@@ -33,6 +35,8 @@ FIGURE_SOURCE_TARGETS := \
 	figures/hl_minus_l_map_cLand_absolute.pdf \
 	figures/CH4_conc_forcing_flux.pdf \
 	figures/N2O_conc_forcing_flux.pdf \
+	figures/CH4_conc_forcing_flux_all_scenarios.pdf \
+	figures/N2O_conc_forcing_flux_all_scenarios.pdf \
 	figures/gained_lost_carbon.pdf \
     figures/schematic.pdf
 
@@ -66,14 +70,23 @@ non_co2_data/fCH4.csv: ch4_fluxes.py $(COMMON_DEPS)
 non_co2_data/fN2O.csv: n2o_fluxes.py $(COMMON_DEPS)
 	python $<
 
-$(FIGDIR)/CH4_flux_conc_forcing.pdf \
-$(FIGDIR)/N2O_flux_conc_forcing.pdf &: compute_concentrations.py $(COMMON_DEPS) \
+CONCENTRATION_OUTPUTS := \
+	$(FIGDIR)/CH4_flux_conc_forcing.pdf \
+	$(FIGDIR)/N2O_flux_conc_forcing.pdf \
+	figures/CH4_conc_forcing_flux.pdf \
+	figures/N2O_conc_forcing_flux.pdf \
+	figures/CH4_conc_forcing_flux_all_scenarios.pdf \
+	figures/N2O_conc_forcing_flux_all_scenarios.pdf \
+	supplement/figures/CH4_conc_forcing_flux_ml_vl.pdf \
+	supplement/figures/N2O_conc_forcing_flux_ml_vl.pdf
+
+$(CONCENTRATION_OUTPUTS) &: compute_concentrations.py $(COMMON_DEPS) \
 		non_co2_data/fCH4.csv non_co2_data/fN2O.csv \
 		additional_data/forcing/emissions_1750-2500_WIEMIP_v1.6.0.csv \
 		additional_data/forcing/WIEMIP_GMT_sampled_V0.nc \
 		additional_data/configs_ensemble.csv
+	mkdir -p $(FIGDIR) figures supplement/figures
 	python $<
-	mkdir -p $(FIGDIR)
 	cp figures/CH4_conc_forcing_flux.pdf $(FIGDIR)/CH4_flux_conc_forcing.pdf
 	cp figures/N2O_conc_forcing_flux.pdf $(FIGDIR)/N2O_flux_conc_forcing.pdf
 
