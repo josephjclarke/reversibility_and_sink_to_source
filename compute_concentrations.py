@@ -267,7 +267,7 @@ if __name__ == "__main__":
 
         sns.move_legend(ax3, "center left", bbox_to_anchor=(1, 0.5), frameon=False)
         sns.despine(fig=fig)
-        fig.savefig(f"figures/{gas}_conc_forcing_flux.pdf", bbox_inches="tight")
+        fig.savefig(f"figures/{gas}_conc_forcing_flux_all_scenarios.pdf", bbox_inches="tight")
 
         conc_col = f"d{gas}"
 
@@ -292,6 +292,188 @@ if __name__ == "__main__":
 
         print(f"\n{gas}: Final concentration difference (HL - L), {final_year}")
         print(final_conc[["HL", "L", "HL - L"]].to_string())
+
+    dfmapping = {"CH4": ch4.query("year >= 2024 and scenario in ['HL', 'L']"), "N2O": n2o.query("year >= 2024 and scenario in ['HL', 'L']")}
+    for gas in ["CH4", "N2O"]:
+        flux = load_flux(gas).merge(load_temps()).query("year >= 2024")
+        flux["rolling"] = flux.groupby(["model", "scenario", "pattern"])[
+            "flux"
+        ].transform(
+            lambda s: s.rolling(
+                LAND_SINK_MEAN_PERIOD,
+                min_periods=LAND_SINK_MEAN_PERIOD,
+                center=True,
+            ).mean()
+        )
+        flux = flux.rename(columns={"model": "Model", "scenario": "Scenario"})
+        conc_and_forcing = dfmapping[gas].rename(
+            columns={"model": "Model", "scenario": "Scenario"}
+        )
+
+        fig, axes = plt.subplot_mosaic(
+            [["flux", "flux"],
+             ["conc", "forcing"]],
+            figsize=(14, 12),
+            gridspec_kw={"hspace": 0.25, "wspace": 0.25},
+        )
+        ax1, ax2, ax3 = axes["flux"], axes["conc"], axes["forcing"]
+
+        palette = {
+            m: c
+            for m, c in zip(
+                MODEL_ORDER, sns.color_palette("deep", n_colors=len(MODEL_ORDER))
+            )
+            if m in conc_and_forcing["Model"].unique()
+        }
+        shared = {
+            "hue": "Model",
+            "style": "Scenario",
+            "style_order": ["HL", "L"],
+            "palette": palette,
+        }
+        sns.lineplot(
+            data=flux.query("Scenario in ['L','HL']"),
+            x="tas",
+            y="rolling",
+            sort=False,
+            linewidth=2,
+            legend=False,
+            ax=ax1,
+            **shared,
+            errorbar=None
+        )
+        sns.scatterplot(
+            data=flux,
+            x="tas",
+            y="flux",
+            hue="Model",
+            palette="deep",
+            alpha=0.12,
+            legend=False,
+            ax=ax1,
+            hue_order=MODEL_ORDER,
+        )
+        ax1.set(
+            xlabel="Temperature Anomaly (°C)",
+            ylabel=r" Flux of CH$_4$ (Mt CH$_4$ / yr)"
+            if gas == "CH4"
+            else r" Flux of N$_2$O (Mt N$_2$O / yr)",
+        )
+
+        sns.lineplot(
+            data=conc_and_forcing, x="year", y=f"d{gas}", ax=ax2, legend=False, **shared,            errorbar= ("pi",100),
+        )
+        ax2.set(
+            xlabel="Year",
+            ylabel=r"Difference in CH$_4$ Concentration (ppb)"
+            if gas == "CH4"
+            else r"Difference in N$_2$O Concentration (ppb)",
+        )
+
+        sns.lineplot(data=conc_and_forcing, x="year", y="dforcing", ax=ax3, **shared, errorbar= ("pi",100))
+        ax3.set(
+            xlabel="Year",
+            ylabel=r"Difference in Radiative Forcing (Wm$^{-2}$)",
+        )
+
+        handles, labels = ax3.get_legend_handles_labels()
+        ax3.get_legend().remove()
+        fig.legend(
+            handles, labels, loc="center left", bbox_to_anchor=(0.91, 0.5), frameon=False
+        )
+        sns.despine(fig=fig)
+        fig.savefig(f"figures/{gas}_conc_forcing_flux.pdf", bbox_inches="tight")
+
+    dfmapping = {"CH4": ch4.query("year >= 2024 and scenario in ['ML', 'VL']"), "N2O": n2o.query("year >= 2024 and scenario in ['ML', 'VL']")}
+    for gas in ["CH4", "N2O"]:
+        flux = load_flux(gas).merge(load_temps()).query("year >= 2024")
+        flux["rolling"] = flux.groupby(["model", "scenario", "pattern"])[
+            "flux"
+        ].transform(
+            lambda s: s.rolling(
+                LAND_SINK_MEAN_PERIOD,
+                min_periods=LAND_SINK_MEAN_PERIOD,
+                center=True,
+            ).mean()
+        )
+        flux = flux.rename(columns={"model": "Model", "scenario": "Scenario"})
+        conc_and_forcing = dfmapping[gas].rename(
+            columns={"model": "Model", "scenario": "Scenario"}
+        )
+
+        fig, axes = plt.subplot_mosaic(
+            [["flux", "flux"],
+             ["conc", "forcing"]],
+            figsize=(14, 12),
+            gridspec_kw={"hspace": 0.25, "wspace": 0.25},
+        )
+        ax1, ax2, ax3 = axes["flux"], axes["conc"], axes["forcing"]
+
+        palette = {
+            m: c
+            for m, c in zip(
+                MODEL_ORDER, sns.color_palette("deep", n_colors=len(MODEL_ORDER))
+            )
+            if m in conc_and_forcing["Model"].unique()
+        }
+        shared = {
+            "hue": "Model",
+            "style": "Scenario",
+            "style_order": ["ML", "VL"],
+            "palette": palette,
+        }
+        sns.lineplot(
+            data=flux.query("Scenario in ['ML','VL']"),
+            x="tas",
+            y="rolling",
+            sort=False,
+            linewidth=2,
+            legend=False,
+            ax=ax1,
+            **shared,
+            errorbar=None
+        )
+        sns.scatterplot(
+            data=flux,
+            x="tas",
+            y="flux",
+            hue="Model",
+            palette="deep",
+            alpha=0.12,
+            legend=False,
+            ax=ax1,
+            hue_order=MODEL_ORDER,
+        )
+        ax1.set(
+            xlabel="Temperature Anomaly (°C)",
+            ylabel=r" Flux of CH$_4$ (Mt CH$_4$ / yr)"
+            if gas == "CH4"
+            else r" Flux of N$_2$O (Mt N$_2$O / yr)",
+        )
+
+        sns.lineplot(
+            data=conc_and_forcing, x="year", y=f"d{gas}", ax=ax2, legend=False, **shared,            errorbar= ("pi",100),
+        )
+        ax2.set(
+            xlabel="Year",
+            ylabel=r"Difference in CH$_4$ Concentration (ppb)"
+            if gas == "CH4"
+            else r"Difference in N$_2$O Concentration (ppb)",
+        )
+
+        sns.lineplot(data=conc_and_forcing, x="year", y="dforcing", ax=ax3, **shared, errorbar= ("pi",100))
+        ax3.set(
+            xlabel="Year",
+            ylabel=r"Difference in Radiative Forcing (Wm$^{-2}$)",
+        )
+
+        handles, labels = ax3.get_legend_handles_labels()
+        ax3.get_legend().remove()
+        fig.legend(
+            handles, labels, loc="center left", bbox_to_anchor=(0.91, 0.5), frameon=False
+        )
+        sns.despine(fig=fig)
+        fig.savefig(f"supplement/figures/{gas}_conc_forcing_flux_ml_vl.pdf", bbox_inches="tight")
 
     dfmapping = {"CH4": ch4, "N2O": n2o}
     for gas in ["CH4", "N2O"]:
