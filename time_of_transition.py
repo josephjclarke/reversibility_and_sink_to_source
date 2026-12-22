@@ -36,13 +36,12 @@ if __name__ == "__main__":
     )
 
     wiemip_mean = (
-        transition_times.groupby("scenario", as_index=False)["years_after_peak"].agg(mean="mean",std="std")
-        # .assign(model="WIEMIP mean")
+        transition_times.groupby("scenario", as_index=False)["years_after_peak"].agg(mean="mean",std="std").assign(model="WIEMIP mean")
     )
     
     print(wiemip_mean)
 
-    transition_times = pd.concat([transition_times, wiemip_mean], ignore_index=True)
+    transition_times = pd.concat([transition_times, wiemip_mean.rename(columns={"mean" : "years_after_peak"})], ignore_index=True)
 
     plot_df = transition_times.copy().rename(
         columns={"model": "Model", "scenario": "Scenario"}

@@ -51,7 +51,7 @@ if __name__ == "__main__":
     x_end = times[-1]
     
     phases = [
-        ("Overshoot", x_over, x_peak0),
+        ("Exceedance", x_over, x_peak0),
         ("Peak", x_peak0, x_peak1),
         ("Decline", x_peak1, x_end),
     ]
@@ -66,7 +66,7 @@ if __name__ == "__main__":
             arrowprops=dict(arrowstyle="<->", color="black", lw=LW * 0.5, shrinkA=0, shrinkB=0),
             annotation_clip=False,
         )
-        ax1.text((xa + xb) / 2, y_txt, label, transform=trans, ha="center", va="bottom", clip_on=False)
+        ax1.text((xa + xb) / 2, y_txt, label, transform=trans, ha="center", va="bottom", clip_on=False, fontsize="small")
 
 
     y1, y2 = sol1.y[0], sol2.y[0]
